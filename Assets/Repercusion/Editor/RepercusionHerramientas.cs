@@ -732,10 +732,11 @@ namespace Repercusion.Herramientas
 
             // Cuatro losas con símbolos. Al pisar una, tu eco se queda en ella.
             // La reja pide las cuatro en el orden de la tablilla: reloj, llama, ojo, luna.
-            PlacaPresion losaReloj = Placa(raiz, "Losa_Reloj", "reloj", L(-9f, 42.5f), orden, ordenMuro + 1, false);
-            PlacaPresion losaLuna = Placa(raiz, "Losa_Luna", "luna", L(9.5f, 42.5f), orden, ordenMuro + 1, false);
-            PlacaPresion losaOjo = Placa(raiz, "Losa_Ojo", "ojo", L(19.5f, 42.5f), orden, ordenMuro + 1, false);
-            PlacaPresion losaLlama = Placa(raiz, "Losa_Llama", "llama", L(1.5f, 39.5f), orden, ordenMuro + 1, false);
+            // Las cuatro en fila, juntas en el centro de la sala (desordenadas: el orden lo da la tablilla)
+            PlacaPresion losaOjo = Placa(raiz, "Losa_Ojo", "ojo", L(0.5f, 42f), orden, ordenMuro + 1, false);
+            PlacaPresion losaReloj = Placa(raiz, "Losa_Reloj", "reloj", L(3f, 42f), orden, ordenMuro + 1, false);
+            PlacaPresion losaLuna = Placa(raiz, "Losa_Luna", "luna", L(5.5f, 42f), orden, ordenMuro + 1, false);
+            PlacaPresion losaLlama = Placa(raiz, "Losa_Llama", "llama", L(8f, 42f), orden, ordenMuro + 1, false);
 
             // Mensaje de inicio en español
             GameManager gm = Object.FindAnyObjectByType<GameManager>();
@@ -856,7 +857,6 @@ namespace Repercusion.Herramientas
             guiaFlecha.llave = llave;
             guiaFlecha.losasEnOrden = enOrden;
             guiaFlecha.flecha = flechaGO.transform;
-            guiaFlecha.mostrarOrdenSiempre = false;
 
             // Eco: pisa con los pies, y su eco repite los últimos 12 s
             GameObject ecoJugador = BuscarEco();
@@ -905,7 +905,9 @@ namespace Repercusion.Herramientas
             SpriteRenderer sr = Dibujo(go, "px_losa_" + simbolo, orden, ordenEnCapa);
             BoxCollider2D col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true;
-            col.size = new Vector2(1.6f, 1.6f);
+            // Zona un poco más alta hacia abajo: cuenta aunque los pies queden en el borde inferior
+            col.size = new Vector2(1.6f, 2.4f);
+            col.offset = new Vector2(0f, -0.4f);
             PlacaPresion placa = go.AddComponent<PlacaPresion>();
             placa.visual = sr;
             placa.spriteSuelta = S("px_losa_" + simbolo);

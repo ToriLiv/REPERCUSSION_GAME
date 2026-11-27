@@ -14,6 +14,8 @@ namespace Repercusion
         public PlacaPresion[] losas;
         public Puerta reja;
         public float esperaReinicio = 1.5f;
+        [Tooltip("Segundos que hay que quedarse parada en una losa para que aparezca el eco (pasar caminando no cuenta)")]
+        public float tiempoParada = 0.45f;
         [TextArea] public string mensajeOrdenEquivocado = "Ese no era el orden… tus ecos se desvanecen. Inténtalo otra vez";
         [TextArea] public string mensajeEcoDesvanecido = "Tu eco se desvaneció… los ecos no duran para siempre. Date prisa";
 
@@ -31,6 +33,8 @@ namespace Repercusion
         private readonly Dictionary<PlacaPresion, EcoFantasma> conEco = new Dictionary<PlacaPresion, EcoFantasma>();
         // Losas donde Eco estaba parada al reiniciar: no dejan eco hasta que se baje de ellas
         private readonly HashSet<PlacaPresion> esperandoQueSalga = new HashSet<PlacaPresion>();
+        // Desde cuándo está Eco parada en cada losa
+        private readonly Dictionary<PlacaPresion, float> pisandoDesde = new Dictionary<PlacaPresion, float>();
         private EcoGrabadora grabadora;
         private float reiniciarEn = -1f;
         private int siguienteSusurro;
@@ -101,9 +105,6 @@ namespace Repercusion
             }
             if (reiniciarEn > 0f) return;
 
-            // Con la reja ya abierta no hace falta dejar más ecos
-            if (reja != null && reja.Abierta && reja.quedarseAbierta) return;
-
             Pisador p = jugadora.GetComponent<Pisador>();
             Vector2 pies = p != null ? p.PuntoPies : (Vector2)jugadora.transform.position;
             Vector2 offset = p != null ? p.offsetPies : Vector2.zero;
@@ -113,8 +114,13 @@ namespace Repercusion
                 if (losa == null || conEco.ContainsKey(losa)) continue;
                 Collider2D zona = losa.GetComponent<Collider2D>();
                 bool pisando = zona != null && zona.OverlapPoint(pies);
-                if (!pisando) { esperandoQueSalga.Remove(losa); continue; }
+                if (!pisando) { esperandoQueSalga.Remove(losa); pisandoDesde.Remove(losa); continue; }
                 if (esperandoQueSalga.Contains(losa)) continue;
+
+                // Hay que detenerse un momento: pasar caminando por encima no deja eco
+                if (!pisandoDesde.TryGetValue(losa, out float desde)) { pisandoDesde[losa] = Time.time; continue; }
+                if (Time.time - desde < tiempoParada) continue;
+                pisandoDesde.Remove(losa);
 
                 // El eco aparece con los pies justo en el centro de la losa
                 EcoFantasma eco = grabadora.DejarEcoEn((Vector2)losa.transform.position - offset);

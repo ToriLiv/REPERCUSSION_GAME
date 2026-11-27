@@ -6,9 +6,7 @@ namespace Repercusion
     // Indica al jugador a dónde ir dentro de la sala:
     //   1) Una flecha sobre la tablilla hasta que la lea.
     //   2) Después, las losas libres brillan y laten (son los objetivos).
-    //      Tras el primer error (orden equivocado o un eco que se desvaneció),
-    //      la flecha también señala la SIGUIENTE losa del orden correcto.
-    //      Si "mostrarOrdenSiempre" está activo, la señala desde el principio.
+    //      La flecha nunca dice el orden: eso lo resuelve el jugador con la tablilla.
     //   3) Con la reja abierta, la flecha señala la llave.
     //   4) Al tomar la llave, desaparece.
     public class FlechaGuia : MonoBehaviour
@@ -29,11 +27,6 @@ namespace Repercusion
         public float rebote = 0.18f;
         [Tooltip("Distancia al borde de la pantalla cuando el objetivo no se ve (0..0.5)")]
         public float margen = 0.08f;
-
-        [Header("Ayuda")]
-        [Tooltip("Activado: la flecha señala la siguiente losa desde el inicio.\n" +
-                 "Desactivado: solo después del primer error.")]
-        public bool mostrarOrdenSiempre = false;
 
         [Header("Brillo de las losas")]
         public Color colorBrillo = new Color(0.45f, 1f, 0.9f);
@@ -114,15 +107,13 @@ namespace Repercusion
             Vector3? objetivo = null;
             if (enSala)
             {
-                if (!tablaLeida && tablilla != null)
-                    objetivo = tablilla.transform.position + (Vector3)ladoTablilla;
-                else if (rejaAbierta && !llaveTomada)
+                if (rejaAbierta && !llaveTomada)
                     objetivo = llave.position + Vector3.up * alturaLlave;
-                else if (!rejaAbierta && (mostrarOrdenSiempre || (losasEnOrden != null && losasEnOrden.Fallos > 0)))
-                {
-                    PlacaPresion siguiente = SiguienteLosa();
-                    if (siguiente != null) objetivo = siguiente.transform.position + Vector3.up * alturaLosa;
-                }
+                else if (rejaAbierta)
+                    objetivo = null;
+                else if (!tablaLeida && tablilla != null)
+                    objetivo = tablilla.transform.position + (Vector3)ladoTablilla;
+                // El orden de las losas NO se señala nunca: eso lo tiene que descifrar el jugador
             }
 
             if (flecha == null) return;
@@ -131,7 +122,7 @@ namespace Repercusion
             if (!ver) return;
 
             // Junto a la tablilla la flecha apunta de lado; en lo demás, hacia abajo
-            bool deLado = !(tablilla == null || tablilla.Leida);
+            bool deLado = !rejaAbierta && !(tablilla == null || tablilla.Leida);
             Vector3 dirRebote = deLado ? Vector3.left : Vector3.up;
             if (deLado && ladoTablilla.x > 0f) dirRebote = Vector3.right;
             float angulo = deLado ? (ladoTablilla.x < 0f ? 90f : -90f) : 0f;
