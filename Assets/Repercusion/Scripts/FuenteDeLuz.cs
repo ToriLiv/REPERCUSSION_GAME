@@ -18,6 +18,22 @@ namespace Repercusion
         [Tooltip("Brasero: luz por segundo mientras Eco está cerca")]
         public float recargaPorSegundo = 25f;
 
+        public static readonly System.Collections.Generic.List<FuenteDeLuz> Braseros = new System.Collections.Generic.List<FuenteDeLuz>();
+        private void OnEnable() { if (tipo == Tipo.Brasero) Braseros.Add(this); }
+        private void OnDisable() { Braseros.Remove(this); }
+
+        // ¿Este punto está dentro del área de algún brasero encendido?
+        public static bool HayLuzEn(Vector2 punto)
+        {
+            foreach (FuenteDeLuz f in Braseros)
+            {
+                if (f == null) continue;
+                Collider2D c = f.GetComponent<Collider2D>();
+                if (c != null && c.enabled && c.OverlapPoint(punto)) return true;
+            }
+            return false;
+        }
+
         private bool usada;
         private bool avisado;
 

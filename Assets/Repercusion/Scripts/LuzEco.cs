@@ -68,6 +68,12 @@ namespace Repercusion
         private void Apagar()
         {
             apagandose = true;
+            // En una sala con cordura, quedarse sin ella es game over
+            if (CorduraSala.Activa != null)
+            {
+                CorduraSala.Activa.PerderCordura();
+                return;
+            }
             // Dentro de una sala: vuelves a su entrada y los ecos se desvanecen.
             // Fuera de las salas: vuelves al centro.
             EcoGrabadora grabadora = GetComponent<EcoGrabadora>();
@@ -81,6 +87,8 @@ namespace Repercusion
             apagandose = false;
             Avisar();
         }
+
+        public void Rellenar() { apagandose = false; luz = luzMaxima; Avisar(); }
 
         private void Avisar()
         {

@@ -15,7 +15,7 @@ namespace Repercusion.Herramientas
     public static class CompilarDemo
     {
         // La demo empieza dentro de la Sala 1, junto a la entrada (mismo punto que PuntoInicio de la sala)
-        private static readonly Vector3 INICIO_JUGADORA = new Vector3(17f, 40f, 0f);
+        private static readonly Vector3 INICIO_JUGADORA = new Vector3(-8.5f, 39.5f, 0f);
         private const string ESCENA_JUEGO = "Assets/Scenes/Demo.unity";
 
         public static string Carpeta =>

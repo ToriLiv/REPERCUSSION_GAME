@@ -2261,5 +2261,253 @@ namespace Repercusion.Herramientas
             lista.Insert(Mathf.Min(pos, lista.Count), nueva);
             EditorBuildSettings.scenes = lista.ToArray();
         }
+    
+        // =====================================================================
+        // 3c. SALA 1 · LA AMBICIÓN (antorchas en orden + cordura)
+        // =====================================================================
+        private static Sprite Arte(string ruta, float ppu)
+        {
+            TextureImporter ti = AssetImporter.GetAtPath(ruta) as TextureImporter;
+            if (ti == null) { Debug.LogWarning("Repercusión: falta " + ruta); return null; }
+            if (ti.textureType != TextureImporterType.Sprite || !Mathf.Approximately(ti.spritePixelsPerUnit, ppu)
+                || ti.filterMode != FilterMode.Bilinear)
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.spriteImportMode = SpriteImportMode.Single;
+                ti.spritePixelsPerUnit = ppu;
+                ti.filterMode = FilterMode.Bilinear;
+                ti.mipmapEnabled = false;
+                ti.alphaIsTransparency = true;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
+        }
+
+        private static Sprite[] Cuadros(string prefijo, string fila)
+        {
+            string dir = Raiz() + "/Personajes/";
+            Sprite[] s = new Sprite[4];
+            // El cuadro 0 es la pose quieta: en espalda y de lado, el cuadro de pie es el 1
+            int inicio = fila == "frente" ? 0 : 1;
+            for (int i = 0; i < 4; i++) s[i] = Arte(dir + prefijo + "_" + fila + "_" + ((i + inicio) % 4) + ".png", 192f);
+            return s;
+        }
+
+        private static GameObject Prop(GameObject padre, string nombre, string archivo, Vector2 local, float ppu, Orden orden, int ordenEnCapa)
+        {
+            GameObject go = Hijo(padre, nombre, local);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = Arte(Raiz() + "/Mundo/Sala1/" + archivo + ".png", ppu);
+            sr.sortingLayerID = orden.capa;
+            sr.sortingOrder = ordenEnCapa;
+            return go;
+        }
+
+        // Muro con la cara más alta (para colgar el pizarrón)
+        private static void MuroAlto(GameObject raiz, string nombre, float x0, float x1, float yBase, float alto,
+                                     Orden orden, int ordenMuro, System.Func<float, float, Vector2> L)
+        {
+            float ancho = x1 - x0;
+            GameObject muro = Hijo(raiz, nombre, L((x0 + x1) / 2f, yBase));
+            BoxCollider2D col = muro.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(ancho, alto + 1f);
+            col.offset = new Vector2(0f, (alto + 1f) / 2f);
+
+            GameObject cara = Hijo(muro, "Cara", new Vector2(0f, alto / 2f));
+            SpriteRenderer sc = Dibujo(cara, "px_pared_cara", orden, ordenMuro);
+            sc.drawMode = SpriteDrawMode.Tiled;
+            sc.size = new Vector2(ancho, alto);
+
+            GameObject tope = Hijo(muro, "Tope", new Vector2(0f, alto + 0.5f));
+            SpriteRenderer st = Dibujo(tope, "px_pared_tope", orden, ordenMuro);
+            st.drawMode = SpriteDrawMode.Tiled;
+            st.size = new Vector2(ancho, 1f);
+        }
+
+        // Collider sólido en la base de un prop (Eco choca con los pies)
+        private static void Solido(GameObject go, Vector2 tam, Vector2 offset)
+        {
+            if (go == null) return;
+            BoxCollider2D c = null;
+            foreach (BoxCollider2D b in go.GetComponents<BoxCollider2D>()) if (!b.isTrigger) c = b;
+            if (c == null) c = go.AddComponent<BoxCollider2D>();
+            c.isTrigger = false;
+            c.size = tam;
+            c.offset = offset;
+        }
+
+        [MenuItem(MENU + "3c. Sala 1: La ambición (antorchas + cordura)", priority = 22)]
+        public static void CrearSala1Ambicion()
+        {
+            Preparar(false);
+            AssetDatabase.Refresh();
+            Orden orden = CalcularOrden();
+            int ordenMuro = OrdenParedes(orden);
+
+            GameObject vieja = Buscar("Sala1_ElPrimerEco");
+            if (vieja != null) Undo.DestroyObjectImmediate(vieja);
+
+            Vector3 centro = new Vector3(4.5f, 44.5f, 0f);
+            GameObject raiz = new GameObject("Sala1_ElPrimerEco");
+            Undo.RegisterCreatedObjectUndo(raiz, "Crear Sala 1");
+            raiz.transform.position = centro;
+            System.Func<float, float, Vector2> L = (x, y) => new Vector2(x - centro.x, y - centro.y);
+
+            // Área de la sala: la mitad de abajo del cuarto (debajo del muro)
+            BoxCollider2D zona = raiz.AddComponent<BoxCollider2D>();
+            zona.isTrigger = true;
+            zona.size = new Vector2(33f, 6.5f);
+            zona.offset = L(4.5f, 41f);
+
+            MuroAlto(raiz, "Muro_Izquierdo", -12f, -7f, 43.5f, 3.5f, orden, ordenMuro, L);
+            MuroAlto(raiz, "Muro_Derecho", -4f, 21f, 43.5f, 3.5f, orden, ordenMuro, L);
+
+            // Sprites de los ecos (sombras)
+            CorduraSala cordura = raiz.AddComponent<CorduraSala>();
+            cordura.ecoFrente = Cuadros("sombra", "frente");
+            cordura.ecoEspalda = Cuadros("sombra", "espalda");
+            cordura.ecoDerecha = Cuadros("sombra", "derecha");
+            cordura.ecoIzquierda = Cuadros("sombra", "izquierda");
+
+            // Inicio: abajo a la izquierda, junto a un brasero
+            GameObject inicio = Hijo(raiz, "PlayerStart", L(-8.5f, 39.5f));
+            Brasero(raiz, "Brasero_Inicio", L(-10.5f, 40f), orden);
+
+            // Pizarrón en el muro de arriba
+            GameObject piz = Prop(raiz, "Chalkboard", "s1_pizarron", L(6.5f, 45.3f), 125f, orden, ordenMuro + 1);
+
+            // Cuatro losas de color con su antorcha detrás. Orden del pizarrón: azul, amarillo, verde, morado
+            string[] colores = { "amarilla", "azul", "verde", "morada" };
+            Color[] tonos = { new Color(1f, 0.85f, 0.35f), new Color(0.4f, 0.6f, 1f), new Color(0.4f, 1f, 0.5f), new Color(0.8f, 0.45f, 1f) };
+            var losas = new Dictionary<string, AntorchasEnOrden.Losa>();
+            GameObject juegoFlechas = null;
+            float xCamino = 2.5f + 1.5f * 2.6f;
+            for (int i = 0; i < 4; i++)
+            {
+                float x = 2.5f + i * 2.6f;
+                GameObject losa = Prop(raiz, "Tile_" + colores[i], "s1_losa_" + colores[i], L(x, 40.3f), 125f, orden, orden.objetos - 1);
+                BoxCollider2D col = losa.AddComponent<BoxCollider2D>();
+                col.isTrigger = true;
+                col.size = new Vector2(1.5f, 1.3f);
+
+                GameObject brilloGO = Hijo(losa, "Glow", Vector2.zero);
+                Light2D lb = brilloGO.AddComponent<Light2D>();
+                lb.lightType = Light2D.LightType.Point; lb.color = tonos[i]; lb.intensity = 0.6f; lb.pointLightOuterRadius = 1.4f;
+
+                GameObject ant = Prop(raiz, "Torch_" + colores[i], "s1_antorcha", L(x, 43.1f), 80f, orden, orden.objetos);
+                // Base sólida: Eco no puede atravesar la antorcha
+                BoxCollider2D baseAnt = ant.AddComponent<BoxCollider2D>();
+                baseAnt.size = new Vector2(1f, 0.9f);
+                baseAnt.offset = new Vector2(0f, -0.35f);
+                GameObject llama = Prop(ant, "Flame", "s1_llama", new Vector2(0f, 0.75f), 80f, orden, orden.objetos + 1);
+                Light2D lf = llama.AddComponent<Light2D>();
+                lf.lightType = Light2D.LightType.Point; lf.color = Color.Lerp(new Color(1f, 0.75f, 0.45f), tonos[i], 0.35f);
+                lf.intensity = 1.2f; lf.pointLightOuterRadius = 3.5f; lf.pointLightInnerRadius = 0.5f;
+                llama.SetActive(false);
+                ant.AddComponent<OrdenPorAltura>().pie = -0.7f;
+                OrdenPorAltura ol = llama.AddComponent<OrdenPorAltura>(); ol.pie = -0.7f - 0.75f; ol.extra = 1;
+
+                losas[colores[i]] = new AntorchasEnOrden.Losa { color = colores[i], area = col, llama = llama };
+                brilloGO.SetActive(true);
+            }
+
+            // Pizarrón bien iluminado
+            Luz(piz, "Light", new Vector2(0f, -0.3f), new Color(0.85f, 0.9f, 1f), 2.2f, 6.5f);
+
+            // Caminito de luz: del brasero hacia la derecha y luego hacia arriba, entre la losa azul y la verde
+            GameObject camino = Hijo(raiz, "LightPath", Vector2.zero);
+            for (float xc = -7f; xc < xCamino - 0.5f; xc += 1.5f)
+                Luz(camino, "Dot", L(xc, 39.4f), new Color(1f, 0.8f, 0.55f), 1.2f, 1.6f);
+            for (float yc = 39.4f; yc <= 44.2f; yc += 1.2f)
+                Luz(camino, "Dot", L(xCamino, yc), new Color(1f, 0.8f, 0.55f), 1.2f, 1.6f);
+
+            GameObject mesa = Prop(raiz, "Table", "s1_mesa", L(17f, 40.5f), 125f, orden, orden.objetos);
+            Solido(mesa, new Vector2(2f, 0.8f), new Vector2(0f, -0.5f));
+            mesa.AddComponent<OrdenPorAltura>().pie = -0.9f;
+            Solido(raiz.transform.Find("Brasero_Inicio")?.gameObject, new Vector2(0.9f, 0.5f), new Vector2(0f, -0.6f));
+
+            // Flechas al principio: señalan el camino hacia el pizarrón (se apagan al llegar)
+            GameObject flechas = Hijo(raiz, "GuideArrows", Vector2.zero);
+            float[] fx = { -6f, -2f, 2f };
+            foreach (float f in fx)
+            {
+                GameObject a = Prop(flechas, "Arrow", "s1_flecha", L(f, 39.4f), 110f, orden, orden.objetos + 2);
+                a.AddComponent<FlechaLatido>();
+            }
+            GameObject arriba = Prop(flechas, "Arrow", "s1_flecha", L(xCamino, 42.2f), 110f, orden, orden.objetos + 2);
+            arriba.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            arriba.AddComponent<FlechaLatido>();
+            juegoFlechas = flechas;
+
+            // Quitar la decoración vieja (jarrones, barriles) que cae dentro de la sala
+            GameObject deco = Buscar("RoomDecor");
+            if (deco != null)
+            {
+                Bounds area = new Bounds(centro + (Vector3)zona.offset, new Vector3(zona.size.x, zona.size.y, 10f));
+                foreach (SpriteRenderer sr in deco.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    if (sr == null) continue;
+                    Vector3 pos = sr.transform.position; pos.z = 0f;
+                    if (area.Contains(pos) && pos.y < 43f) Undo.DestroyObjectImmediate(sr.gameObject);
+                }
+            }
+
+            // Las llaves solo se usan en la Sala 3: se esconden del HUD por ahora
+            foreach (string n in new[] { "KeysLabel", "Icons", "LlavesLabel", "Iconos" })
+            {
+                GameObject ui = Buscar(n);
+                if (ui != null) { Undo.RecordObject(ui, "Ocultar llaves"); ui.SetActive(false); }
+            }
+
+            // Reja (puerta existente del asset), en el hueco del muro
+            GameObject puertaGO = Hijo(raiz, "Gate", L(-5.5f, 45.5f));
+            Dibujo(puertaGO, "px_puerta_cerrada", orden, ordenMuro);
+            BoxCollider2D puertaCol = puertaGO.AddComponent<BoxCollider2D>();
+            puertaCol.size = new Vector2(3f, 3f);
+            Puerta puerta = puertaGO.AddComponent<Puerta>();
+            puerta.placas = new PlacaPresion[0];
+            puerta.placasProhibidas = new PlacaPresion[0];
+            puerta.quedarseAbierta = true;
+            puerta.spriteCerrada = S("px_puerta_cerrada");
+            puerta.spriteAbierta = S("px_puerta_abierta");
+
+            AntorchasEnOrden juego = raiz.AddComponent<AntorchasEnOrden>();
+            juego.orden = new[] { losas["azul"], losas["amarilla"], losas["verde"], losas["morada"] };
+            juego.reja = puerta;
+            juego.cordura = cordura;
+            juego.pizarron = piz.transform;
+            juego.flechas = juegoFlechas;
+
+            // Eco con sus sprites nuevos, empezando en la sala
+            GameObject eco = BuscarEco();
+            if (eco != null)
+            {
+                Undo.RecordObject(eco.transform, "Inicio");
+                eco.transform.position = inicio.transform.position;
+                foreach (DirectionSprites ds in eco.GetComponentsInChildren<DirectionSprites>())
+                {
+                    Undo.RecordObject(ds, "Sprites de Eco");
+                    ds.front = Cuadros("eco", "frente"); ds.back = Cuadros("eco", "espalda");
+                    ds.right = Cuadros("eco", "derecha"); ds.left = Cuadros("eco", "izquierda");
+                    SpriteRenderer sr = ds.GetComponent<SpriteRenderer>();
+                    if (sr != null) { Undo.RecordObject(sr, "Sprite"); sr.sprite = ds.front[0]; sr.color = Color.white; }
+                    EditorUtility.SetDirty(ds);
+                }
+            }
+            GameManager gm = Object.FindAnyObjectByType<GameManager>();
+            if (gm != null)
+            {
+                Undo.RecordObject(gm, "Mensaje inicial");
+                gm.mensajeInicial = "";
+                EditorUtility.SetDirty(gm);
+            }
+
+            AsegurarOscuridad(eco);
+            Selection.activeGameObject = raiz;
+            SceneView vista = SceneView.lastActiveSceneView;
+            if (vista != null) vista.Frame(new Bounds(centro, new Vector3(36f, 16f, 1f)), false);
+            EditorSceneManager.MarkSceneDirty(raiz.scene);
+        }
     }
 }
