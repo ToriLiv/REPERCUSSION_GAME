@@ -55,18 +55,26 @@ namespace Repercusion
                 GameManager.Mensaje("+ Luz");
                 gameObject.SetActive(false);
             }
-            else if (!avisado)
+            else if (!avisado && !EnSalaConCordura())
             {
                 avisado = true;
                 GameManager.Mensaje("El fuego recarga tu luz");
             }
         }
 
+        // Dentro de una sala con cordura, el fuego no recarga: solo aleja a los ecos
+        private bool EnSalaConCordura()
+        {
+            if (GetComponentInParent<CorduraSala>() != null) return true;
+            CorduraSala a = CorduraSala.Activa;
+            return a != null;
+        }
+
         private void OnTriggerStay2D(Collider2D otro)
         {
             if (tipo != Tipo.Brasero) return;
             LuzEco luz = otro.GetComponentInParent<LuzEco>();
-            if (luz != null) luz.Recuperar(recargaPorSegundo * Time.deltaTime);
+            if (luz != null && !EnSalaConCordura()) luz.Recuperar(recargaPorSegundo * Time.deltaTime);
         }
     }
 }

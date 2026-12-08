@@ -22,10 +22,12 @@ namespace Repercusion
         [Header("Ecos (aparecen más mientras menos cordura)")]
         public bool ecoPorError = true;
         [Tooltip("Arriba de esta cordura (0-1) solo salen por errores")]
-        public float umbralTranquila = 0.7f;
-        public float cadaMedia = 12f;   // 70%..40%
-        public float cadaBaja = 6f;     // 40%..15%
-        public float cadaCritica = 3f;  // < 15%
+        public float umbralSinEcos = 0.85f;
+        public float intervaloMedio = 9f;   // 85%..40%
+        public float intervaloBajo = 5f;     // 40%..15%
+        public float intervaloCritico = 3f;  // < 15%
+        [Tooltip("Segundos tras entrar en que aparece el primer eco, aunque no haya errores")]
+        public float primerEco = 15f;
         public int maxEcos = 5;
         public float distanciaMinima = 4f;
 
@@ -33,19 +35,29 @@ namespace Repercusion
         public Sprite[] ecoFrente, ecoEspalda, ecoDerecha, ecoIzquierda;
 
         [Header("Instrucciones")]
-        [TextArea] public string instruccionInicial =
-            "Sigue el camino de luz y mira el pizarrón.\nEnciende las antorchas en ese orden. Cada segundo aquí te cuesta cordura.";
+        [System.NonSerialized] public string instruccionInicial =
+            "La fórmula que siempre quisiste… está en el pizarrón.";
 
         private BoxCollider2D area;
         private LuzEco jugadora;
         private float proximoEco;
         private bool perdida;
         private bool avisado;
+        private bool avisoFuego;
+        private bool primerEcoSalio;
+        private float ultimoError = -10f;
+        private float ultimoHuye = -10f;
+        private bool avisoNublado;
 
         private void Awake() { area = GetComponent<BoxCollider2D>(); }
 
         private void Start()
         {
+            // Los braseros de la sala resaltan: son el refugio contra los ecos
+            foreach (FuenteDeLuz f in GetComponentsInChildren<FuenteDeLuz>())
+                if (f.tipo == FuenteDeLuz.Tipo.Brasero && f.GetComponent<LlamaLlamativa>() == null)
+                    f.gameObject.AddComponent<LlamaLlamativa>();
+
             // Eco se ordena por altura con antorchas, mesa y ecos
             if (LuzEco.Jugadora != null)
                 foreach (SpriteRenderer r in LuzEco.Jugadora.GetComponentsInChildren<SpriteRenderer>())
@@ -62,7 +74,7 @@ namespace Repercusion
             if (l == null) return;
             jugadora = l;
             Activa = this;
-            proximoEco = Time.time + cadaMedia;
+            proximoEco = Time.time + primerEco;
             if (!avisado)
             {
                 avisado = true;
@@ -83,13 +95,17 @@ namespace Repercusion
         {
             if (jugadora == null || perdida || Time.timeScale == 0f) return;
 
-            // Los braseros siguen dando calma; fuera de ellos, la cordura se gasta
-            if (!FuenteDeLuz.HayLuzEn(jugadora.transform.position))
-                jugadora.Quitar(perdidaPorSegundo * Time.deltaTime);
+            // La cordura siempre se gasta, aunque esté junto al fuego
+            jugadora.Quitar(perdidaPorSegundo * Time.deltaTime);
 
             float c = jugadora.LuzNormalizada;
-            if (c >= umbralTranquila) { proximoEco = Mathf.Max(proximoEco, Time.time + 2f); return; }
-            float cada = c >= 0.4f ? cadaMedia : c >= 0.15f ? cadaBaja : cadaCritica;
+            if (!avisoNublado && c < 0.3f)
+            {
+                avisoNublado = true;
+                GameManager.Mensaje("Tu mente se nubla… no pierdas la cordura.", 3f);
+            }
+            if (c >= umbralSinEcos && primerEcoSalio) { proximoEco = Mathf.Max(proximoEco, Time.time + 2f); return; }
+            float cada = c >= 0.4f ? intervaloMedio : c >= 0.15f ? intervaloBajo : intervaloCritico;
             if (Time.time >= proximoEco)
             {
                 proximoEco = Time.time + cada;
@@ -101,7 +117,8 @@ namespace Repercusion
         {
             if (jugadora == null) jugadora = LuzEco.Jugadora;
             if (jugadora == null) return;
-            GameManager.Mensaje(mensaje, 3f);
+            ultimoError = Time.time;
+            GameManager.Mensaje(mensaje, 2.5f);
             jugadora.Quitar(castigoError);
             if (ecoPorError && !perdida) SoltarEco();
         }
@@ -121,8 +138,36 @@ namespace Repercusion
                 if (Physics2D.OverlapPoint(p) is Collider2D col && !col.isTrigger) continue;
                 pos = p; break;
             }
+            primerEcoSalio = true;
+            AntorchasEnOrden.CerrarVistas();
             EcoEnemigo.Crear(j, pos, transform, ecoFrente, ecoEspalda, ecoDerecha, ecoIzquierda);
+            if (avisoFuego && Time.time - ultimoHuye > 8f && !PergaminoFrase.Visible && Time.time - ultimoError > 3f)
+            {
+                ultimoHuye = Time.time;
+                GameManager.Mensaje("¡Escóndete junto a una llama encendida!", 2f);
+            }
+            if (!avisoFuego)
+            {
+                avisoFuego = true;
+                // Si viene de un error, espera a que se lea ese mensaje; si no, avisa ya
+                if (Time.time - ultimoError < 0.5f) Invoke(nameof(AvisarFuego), 2.5f);
+                else AvisarFuego();
+            }
             SonidosJuego.Tocar(SonidosJuego.Tipo.Eco, 0.7f);
+        }
+
+        // Tras un acierto, un respiro: no salen ecos por tiempo mientras se lee la frase
+        public void Respiro(float segundos)
+        {
+            proximoEco = Mathf.Max(proximoEco, Time.time + segundos);
+        }
+
+        private void AvisarFuego()
+        {
+            // Si hay una frase en pantalla, espera a que termine para no amontonar texto
+            if (PergaminoFrase.Visible) { Invoke(nameof(AvisarFuego), 0.5f); return; }
+            GameManager.Mensaje("¡Escóndete junto a una llama encendida! Quédate ahí y el eco desaparecerá.", 3f);
+            ultimoHuye = Time.time;
         }
 
         // Llamado por LuzEco cuando la cordura llega a 0
@@ -136,7 +181,7 @@ namespace Repercusion
         private IEnumerator GameOver()
         {
             EcoEnemigo.BorrarTodos();
-            PantallaGameOver.Mostrar("Perdiste la cordura", "Los ecos te alcanzaron.");
+            PantallaGameOver.Mostrar("Perdiste la cordura", "La ambición es el último refugio del fracaso.");
             yield break;
         }
 

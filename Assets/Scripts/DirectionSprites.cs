@@ -20,6 +20,7 @@ public class DirectionSprites : MonoBehaviour
     private Sprite[] actual;
     private float time;
     private float withoutMovement = 10f;
+    private TopDownMovement movement;
 
     private void Awake()
     {
@@ -34,10 +35,23 @@ public class DirectionSprites : MonoBehaviour
         Vector2 delta = pos - lastPosition;
         lastPosition = pos;
 
-        if (delta.sqrMagnitude > 0.00001f)
+        //--the player: direction comes from the keys (bumping into walls never turns her)
+        if (movement == null) movement = GetComponentInParent<TopDownMovement>();
+        if (movement != null)
+        {
+            if (movement.IsMoving) withoutMovement = 0f; else withoutMovement += Time.deltaTime;
+            Vector2 d = movement.LastDirection;
+            if (Mathf.Abs(d.x) > Mathf.Abs(d.y)) actual = d.x > 0f ? right : left;
+            else actual = d.y > 0f ? back : front;
+        }
+        //--echoes and others: direction from their movement
+        else if (delta.sqrMagnitude > 0.00001f)
         {
             withoutMovement = 0f;
-            if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
+            //--tiny pushes (bumping into a wall or prop) don't change where she is looking
+            float speed = delta.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+            if (speed < 1f) { }
+            else if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
                 actual = delta.x > 0f ? right : left;
             else
                 actual = delta.y > 0f ? back : front;

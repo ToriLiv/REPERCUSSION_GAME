@@ -14,6 +14,10 @@ public class TopDownMovement : MonoBehaviour
     private Vector2 input;
     private Vector2 lastDirection = Vector2.down;
 
+    //--read by DirectionSprites: where she looks comes from the keys, not from physics pushes
+    public Vector2 LastDirection => lastDirection;
+    public bool IsMoving => input.sqrMagnitude > 0.01f;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();

@@ -1,25 +1,25 @@
 fileFormatVersion: 2
-guid: e33188a01acf5d349a64b23ba9363412
+guid: fc3877fc373747340a7e91e4c450a9fe
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2283998422590487461
-    second: Props_Sala1_0
+      213: -1416411052603690827
+    second: Props_Sala1 1_0
   - first:
-      213: -7798826974087097634
-    second: Props_Sala1_1
+      213: -3035786073033685982
+    second: Props_Sala1 1_1
   - first:
-      213: 3185675115974940242
-    second: Props_Sala1_2
+      213: 811513654528219884
+    second: Props_Sala1 1_2
   - first:
-      213: 41725527547874255
-    second: Props_Sala1_3
+      213: -2816298863256986607
+    second: Props_Sala1 1_3
   - first:
-      213: 7742039311018943629
-    second: Props_Sala1_4
+      213: 7177578240336573061
+    second: Props_Sala1 1_4
   - first:
-      213: -2591347553978835822
-    second: Props_Sala1_5
+      213: 8352064032892810356
+    second: Props_Sala1 1_5
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Props_Sala1_0
+      name: Props_Sala1 1_0
       rect:
         serializedVersion: 2
         x: 21
@@ -130,14 +130,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5abfe06d67462bf10800000000000000
-      internalID: 2283998422590487461
+      spriteID: 5b0be91f6a5e75ce0800000000000000
+      internalID: -1416411052603690827
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props_Sala1_1
+      name: Props_Sala1 1_1
       rect:
         serializedVersion: 2
         x: 40
@@ -152,14 +152,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ed2ddc0ef2005c390800000000000000
-      internalID: -7798826974087097634
+      spriteID: 224cfbe96a8bed5d0800000000000000
+      internalID: -3035786073033685982
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props_Sala1_2
+      name: Props_Sala1 1_2
       rect:
         serializedVersion: 2
         x: 262
@@ -174,14 +174,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 256dc79b3aac53c20800000000000000
-      internalID: 3185675115974940242
+      spriteID: cea98848e53134b00800000000000000
+      internalID: 811513654528219884
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props_Sala1_3
+      name: Props_Sala1 1_3
       rect:
         serializedVersion: 2
         x: 491
@@ -196,14 +196,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fcb8e8f652d349000800000000000000
-      internalID: 41725527547874255
+      spriteID: 11c1b32fa1f7ae8d0800000000000000
+      internalID: -2816298863256986607
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props_Sala1_4
+      name: Props_Sala1 1_4
       rect:
         serializedVersion: 2
         x: 713
@@ -218,14 +218,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d84e46afbbf317b60800000000000000
-      internalID: 7742039311018943629
+      spriteID: 582b5d29161eb9360800000000000000
+      internalID: 7177578240336573061
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props_Sala1_5
+      name: Props_Sala1 1_5
       rect:
         serializedVersion: 2
         x: 99
@@ -240,8 +240,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 29c9383112fa90cd0800000000000000
-      internalID: -2591347553978835822
+      spriteID: 47474ed9cfd78e370800000000000000
+      internalID: 8352064032892810356
       vertices: []
       indices: 
       edges: []
@@ -260,12 +260,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Props_Sala1_0: 2283998422590487461
-      Props_Sala1_1: -7798826974087097634
-      Props_Sala1_2: 3185675115974940242
-      Props_Sala1_3: 41725527547874255
-      Props_Sala1_4: 7742039311018943629
-      Props_Sala1_5: -2591347553978835822
+      Props_Sala1 1_0: -1416411052603690827
+      Props_Sala1 1_1: -3035786073033685982
+      Props_Sala1 1_2: 811513654528219884
+      Props_Sala1 1_3: -2816298863256986607
+      Props_Sala1 1_4: 7177578240336573061
+      Props_Sala1 1_5: 8352064032892810356
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

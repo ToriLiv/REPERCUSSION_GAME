@@ -29,6 +29,16 @@ namespace Repercusion
         private bool muriendo;
         private float muerteT;
         private Vector2 offsetPies;
+        private bool esperandoFuego;
+        private float tiempoEsperando;
+        [Tooltip("Segundos que el eco espera al borde del fuego antes de disiparse")]
+        public float paciencia = 3f;
+
+        // Brasero o antorcha encendida: zona segura
+        public static bool EnFuego(Vector2 p)
+        {
+            return FuenteDeLuz.HayLuzEn(p) || AntorchasEnOrden.LlamaCerca(p, 1.8f);
+        }
 
         public static EcoEnemigo Crear(LuzEco jugadora, Vector2 posicion, Transform padre, Sprite[] f = null, Sprite[] b = null, Sprite[] r = null, Sprite[] l = null)
         {
@@ -110,8 +120,6 @@ namespace Repercusion
             LuzEco j = LuzEco.Jugadora;
             if (j == null || Time.timeScale == 0f) return;
 
-            // La luz de un brasero lo deshace
-            if (FuenteDeLuz.HayLuzEn(transform.position)) { Desvanecer(); return; }
             if (aparicion < 1f) return;
 
             Vector2 pies = (Vector2)transform.position + offsetPies;
@@ -120,14 +128,28 @@ namespace Repercusion
             Vector2 hacia = objetivo - pies;
             float dist = hacia.magnitude;
 
-            if (dist <= distanciaAtaque)
+            if (dist <= distanciaAtaque && !EnFuego(objetivo))
             {
                 Atacar(j, hacia);
                 return;
             }
 
+            // Si ella está junto al fuego, no la puede alcanzar: se queda al borde de la luz
+            if (EnFuego(objetivo))
+            {
+                // Si ella aguanta junto al fuego, el eco termina por disiparse
+                esperandoFuego = true;
+                tiempoEsperando += Time.deltaTime;
+                if (tiempoEsperando >= paciencia) Desvanecer();
+                return;
+            }
+            esperandoFuego = false;
+            tiempoEsperando = 0f;
+
             float vel = velocidad + velocidadExtraCorduraBaja * (1f - j.LuzNormalizada);
-            transform.position += (Vector3)(hacia / Mathf.Max(dist, 0.001f) * vel * Time.deltaTime);
+            Vector3 paso = (Vector3)(hacia / Mathf.Max(dist, 0.001f) * vel * Time.deltaTime);
+            if (EnFuego((Vector2)(transform.position + paso) + offsetPies)) return;   // no entra a la luz
+            transform.position += paso;
         }
 
         private void Atacar(LuzEco j, Vector2 hacia)
@@ -161,16 +183,38 @@ namespace Repercusion
             Desvanecer();
         }
 
+        private float traspaso = 1f;
+        private Vector3 escalaBase;
+
         private void Pintar(float alfa)
         {
+            // Al atravesar paredes u objetos se vuelve más transparente, como fantasma
+            bool dentro = false;
+            foreach (Collider2D c in Physics2D.OverlapPointAll((Vector2)transform.position + offsetPies))
+                if (c != null && !c.isTrigger && LuzEco.Jugadora != null && !c.transform.IsChildOf(LuzEco.Jugadora.transform)) { dentro = true; break; }
+            traspaso = Mathf.MoveTowards(traspaso, dentro ? 0.35f : 1f, Time.deltaTime * 3f);
+            alfa *= traspaso;
+
+            // Junto al fuego: palpita cada vez más rápido y se va apagando hasta disiparse
+            float pulso = 1f;
+            if (esperandoFuego)
+            {
+                float p = Mathf.Clamp01(tiempoEsperando / Mathf.Max(0.01f, paciencia));
+                float frecuencia = Mathf.Lerp(4f, 18f, p);
+                float latido = (Mathf.Sin(Time.time * frecuencia) + 1f) * 0.5f;
+                alfa *= Mathf.Lerp(1f, 0.15f, p) * Mathf.Lerp(1f, 0.4f + 0.6f * latido, 0.4f + 0.6f * p);
+                pulso = 1f + 0.08f * latido * (0.5f + p);
+            }
+            if (escalaBase == Vector3.zero) escalaBase = transform.localScale;
+            if (!muriendo) transform.localScale = escalaBase * pulso;
             if (sr != null)
             {
                 Color c = colorBase;
                 c.a *= alfa;
-                if (Random.value < 0.06f) c.a *= 0.3f;   // parpadeo de glitch
+                if (Random.value < (esperandoFuego ? 0.2f : 0.06f)) c.a *= 0.3f;   // parpadeo de glitch
                 sr.color = c;
             }
-            if (luz != null) luz.intensity = 0.45f * alfa;
+            if (luz != null) luz.intensity = 0.45f * alfa * (esperandoFuego ? 2f : 1f);
         }
 
         public static void BorrarTodos()

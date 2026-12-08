@@ -2337,6 +2337,83 @@ namespace Repercusion.Herramientas
             c.offset = offset;
         }
 
+        [MenuItem(MENU + "3d. Sala 1: quitar bordes negros sobre la pared alta", priority = 23)]
+        public static void LimpiarBordesSala1()
+        {
+            // La pared alta de la Sala 1 ocupa x -12..21, y 43.5..48. Los tiles negros de los tilemaps
+            // de paredes que quedaron encima de ella se borran (la pared nueva ya trae su colisión).
+            int borrados = 0;
+            foreach (Tilemap tm in Object.FindObjectsByType<Tilemap>(FindObjectsSortMode.None))
+            {
+                string n = tm.gameObject.name;
+                if (!(n.Contains("Wall") || n.Contains("Pared"))) continue;
+                Undo.RecordObject(tm, "Quitar bordes negros");
+                for (int x = -12; x < 21; x++)
+                    for (int y = 44; y < 48; y++)
+                    {
+                        Vector3Int celda = tm.WorldToCell(new Vector3(x + 0.5f, y + 0.5f, 0f));
+                        if (tm.HasTile(celda)) { tm.SetTile(celda, null); borrados++; }
+                    }
+            }
+            Debug.Log("Repercusión: " + borrados + " tiles quitados sobre la pared de la Sala 1.");
+            EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        }
+
+        [MenuItem(MENU + "3e. Agregar pared, tope y reja a la paleta de tiles", priority = 24)]
+        public static void AgregarParedAPaleta()
+        {
+            string carpeta = Raiz() + "/Mundo/Tiles";
+            if (!AssetDatabase.IsValidFolder(carpeta)) AssetDatabase.CreateFolder(Raiz() + "/Mundo", "Tiles");
+
+            string[] nombres = { "px_pared_cara", "px_pared_tope", "px_puerta_cerrada" };
+            var tiles = new List<TileBase>();
+            foreach (string n in nombres)
+            {
+                Sprite sp = S(n);
+                if (sp == null) { Debug.LogWarning("Repercusión: no encontré el sprite " + n); continue; }
+                string ruta = carpeta + "/tile_" + n.Replace("px_", "") + ".asset";
+                Tile t = AssetDatabase.LoadAssetAtPath<Tile>(ruta);
+                if (t == null) { t = ScriptableObject.CreateInstance<Tile>(); AssetDatabase.CreateAsset(t, ruta); }
+                t.sprite = sp;
+                t.colliderType = Tile.ColliderType.Grid;
+                EditorUtility.SetDirty(t);
+                tiles.Add(t);
+            }
+            AssetDatabase.SaveAssets();
+
+            // Buscar la paleta (prefab con GridPalette)
+            string rutaPaleta = null;
+            foreach (string guid in AssetDatabase.FindAssets("t:GridPalette"))
+            {
+                string r = AssetDatabase.GUIDToAssetPath(guid);
+                if (rutaPaleta == null || r.ToLower().Contains("pallete") || r.ToLower().Contains("palette")) rutaPaleta = r;
+                if (r.ToLower().Contains("pallete")) break;
+            }
+            if (rutaPaleta == null) { Debug.LogWarning("Repercusión: no encontré la paleta de tiles."); return; }
+
+            GameObject raiz = PrefabUtility.LoadPrefabContents(rutaPaleta);
+            Tilemap tm = raiz.GetComponentInChildren<Tilemap>();
+            if (tm != null)
+            {
+                tm.CompressBounds();
+                BoundsInt b = tm.cellBounds;
+                int x = b.size.x > 0 ? b.xMax + 1 : 0;
+                int y = b.size.y > 0 ? b.yMin : 0;
+                foreach (TileBase t in tiles)
+                {
+                    bool ya = false;
+                    foreach (Vector3Int c in tm.cellBounds.allPositionsWithin) if (tm.GetTile(c) == t) ya = true;
+                    if (ya) continue;
+                    tm.SetTile(new Vector3Int(x, y, 0), t);
+                    x += 2;
+                }
+                PrefabUtility.SaveAsPrefabAsset(raiz, rutaPaleta);
+            }
+            PrefabUtility.UnloadPrefabContents(raiz);
+            AssetDatabase.Refresh();
+            Debug.Log("Repercusión: pared, tope y reja agregados a la paleta " + rutaPaleta + " (tiles en " + carpeta + ").");
+        }
+
         [MenuItem(MENU + "3c. Sala 1: La ambición (antorchas + cordura)", priority = 22)]
         public static void CrearSala1Ambicion()
         {
