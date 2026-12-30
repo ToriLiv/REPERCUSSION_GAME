@@ -1,0 +1,923 @@
+fileFormatVersion: 2
+guid: 6e9f791169566da45b946580cd4def2e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6923066919687031145
+    second: Props_Sala1v2_0
+  - first:
+      213: -7044861727902038746
+    second: Props_Sala1v2_1
+  - first:
+      213: 9028295869633280416
+    second: Props_Sala1v2_2
+  - first:
+      213: 2410201881612928644
+    second: Props_Sala1v2_3
+  - first:
+      213: 7246083307978908468
+    second: Props_Sala1v2_4
+  - first:
+      213: 5587870367888507636
+    second: Props_Sala1v2_5
+  - first:
+      213: -8897170288937872368
+    second: Props_Sala1v2_6
+  - first:
+      213: -7248888653169418972
+    second: Props_Sala1v2_7
+  - first:
+      213: 2344926769996979348
+    second: Props_Sala1v2_8
+  - first:
+      213: 7254356458244952470
+    second: Props_Sala1v2_9
+  - first:
+      213: 938516120808229225
+    second: Props_Sala1v2_10
+  - first:
+      213: -8508811912309108266
+    second: Props_Sala1v2_11
+  - first:
+      213: -7228612911316963463
+    second: Props_Sala1v2_12
+  - first:
+      213: 2558013176545571475
+    second: Props_Sala1v2_13
+  - first:
+      213: 2168516355300201658
+    second: Props_Sala1v2_14
+  - first:
+      213: 2363772273722949133
+    second: Props_Sala1v2_15
+  - first:
+      213: 6489657602188803513
+    second: Props_Sala1v2_16
+  - first:
+      213: 9142170349176626320
+    second: Props_Sala1v2_17
+  - first:
+      213: -352537444118551049
+    second: Props_Sala1v2_18
+  - first:
+      213: 5809040479069479490
+    second: Props_Sala1v2_19
+  - first:
+      213: 2667068446620321182
+    second: Props_Sala1v2_20
+  - first:
+      213: 211920217998543388
+    second: Props_Sala1v2_21
+  - first:
+      213: -3984588467778440537
+    second: Props_Sala1v2_22
+  - first:
+      213: 3558964293077058157
+    second: Props_Sala1v2_23
+  - first:
+      213: -4429474191705274228
+    second: Props_Sala1v2_24
+  - first:
+      213: -8230555134546175389
+    second: Props_Sala1v2_25
+  - first:
+      213: -5274239911665510224
+    second: Props_Sala1v2_26
+  - first:
+      213: 5612007035274736332
+    second: Props_Sala1v2_27
+  - first:
+      213: 8948506554468369641
+    second: Props_Sala1v2_28
+  - first:
+      213: 456453026660680938
+    second: Props_Sala1v2_29
+  - first:
+      213: -6179158023323405992
+    second: Props_Sala1v2_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Props_Sala1v2_0
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 409
+        width: 439
+        height: 615
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 796fbc701535cef90800000000000000
+      internalID: -6923066919687031145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_1
+      rect:
+        serializedVersion: 2
+        x: 1014
+        y: 789
+        width: 132
+        height: 205
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62587a0759f9b3e90800000000000000
+      internalID: -7044861727902038746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_2
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 748
+        width: 119
+        height: 271
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a93e9c6243fa4d70800000000000000
+      internalID: 9028295869633280416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_3
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 781
+        width: 119
+        height: 202
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 486448e67d1c27120800000000000000
+      internalID: 2410201881612928644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_4
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 805
+        width: 90
+        height: 167
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43368f090624f8460800000000000000
+      internalID: 7246083307978908468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_5
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 470
+        width: 116
+        height: 184
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f20de86e7a1c8d40800000000000000
+      internalID: 5587870367888507636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_6
+      rect:
+        serializedVersion: 2
+        x: 1081
+        y: 450
+        width: 448
+        height: 281
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 014d2bde2c6e68480800000000000000
+      internalID: -8897170288937872368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_7
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 165
+        width: 284
+        height: 273
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42d1a7b1d26c66b90800000000000000
+      internalID: -7248888653169418972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_8
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 243
+        width: 191
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49c59fd297ada8020800000000000000
+      internalID: 2344926769996979348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_9
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 268
+        width: 130
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69150c773c6aca460800000000000000
+      internalID: 7254356458244952470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_10
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 357
+        width: 44
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96980cc7077460d00800000000000000
+      internalID: 938516120808229225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_11
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 298
+        width: 92
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d1143ab5a0aae980800000000000000
+      internalID: -8508811912309108266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_12
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 296
+        width: 63
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97f66222bdeceab90800000000000000
+      internalID: -7228612911316963463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_13
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 117
+        width: 54
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39274ce5e63ef7320800000000000000
+      internalID: 2558013176545571475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_14
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 104
+        width: 194
+        height: 142
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab41b47c22e181e10800000000000000
+      internalID: 2168516355300201658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_15
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 42
+        width: 101
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0e7c21fb5ecdc020800000000000000
+      internalID: 2363772273722949133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_16
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 183
+        width: 136
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bd706c9435ef0a50800000000000000
+      internalID: 6489657602188803513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_17
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 194
+        width: 103
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09c18cace738fde70800000000000000
+      internalID: 9142170349176626320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_18
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 33
+        width: 148
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f52a49ff098b1bf0800000000000000
+      internalID: -352537444118551049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_19
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 1
+        width: 103
+        height: 176
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2422dc0c98bdd9050800000000000000
+      internalID: 5809040479069479490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_20
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 152
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9505781f94530520800000000000000
+      internalID: 2667068446620321182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_21
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 39
+        width: 69
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1ac682c054e0f200800000000000000
+      internalID: 211920217998543388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_22
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 77
+        width: 51
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a2b2f956e5e3b8c0800000000000000
+      internalID: -3984588467778440537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_23
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 85
+        width: 33
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6248291b2bf36130800000000000000
+      internalID: 3558964293077058157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_24
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 14
+        width: 53
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8885a5e0b85782c0800000000000000
+      internalID: -4429474191705274228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_25
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 17
+        width: 43
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36a9b1566b137cd80800000000000000
+      internalID: -8230555134546175389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_26
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 43
+        width: 37
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b85df49eb22ec6b0800000000000000
+      internalID: -5274239911665510224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_27
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 48
+        width: 35
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc23b863aaad1ed40800000000000000
+      internalID: 5612007035274736332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_28
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 6
+        width: 31
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e48751dc4b7f2c70800000000000000
+      internalID: 8948506554468369641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_29
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 26
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae403cefb95a55600800000000000000
+      internalID: 456453026660680938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props_Sala1v2_30
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 2
+        width: 50
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 851bdc034883f3aa0800000000000000
+      internalID: -6179158023323405992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Props_Sala1v2_0: -6923066919687031145
+      Props_Sala1v2_1: -7044861727902038746
+      Props_Sala1v2_10: 938516120808229225
+      Props_Sala1v2_11: -8508811912309108266
+      Props_Sala1v2_12: -7228612911316963463
+      Props_Sala1v2_13: 2558013176545571475
+      Props_Sala1v2_14: 2168516355300201658
+      Props_Sala1v2_15: 2363772273722949133
+      Props_Sala1v2_16: 6489657602188803513
+      Props_Sala1v2_17: 9142170349176626320
+      Props_Sala1v2_18: -352537444118551049
+      Props_Sala1v2_19: 5809040479069479490
+      Props_Sala1v2_2: 9028295869633280416
+      Props_Sala1v2_20: 2667068446620321182
+      Props_Sala1v2_21: 211920217998543388
+      Props_Sala1v2_22: -3984588467778440537
+      Props_Sala1v2_23: 3558964293077058157
+      Props_Sala1v2_24: -4429474191705274228
+      Props_Sala1v2_25: -8230555134546175389
+      Props_Sala1v2_26: -5274239911665510224
+      Props_Sala1v2_27: 5612007035274736332
+      Props_Sala1v2_28: 8948506554468369641
+      Props_Sala1v2_29: 456453026660680938
+      Props_Sala1v2_3: 2410201881612928644
+      Props_Sala1v2_30: -6179158023323405992
+      Props_Sala1v2_4: 7246083307978908468
+      Props_Sala1v2_5: 5587870367888507636
+      Props_Sala1v2_6: -8897170288937872368
+      Props_Sala1v2_7: -7248888653169418972
+      Props_Sala1v2_8: 2344926769996979348
+      Props_Sala1v2_9: 7254356458244952470
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,1079 @@
+fileFormatVersion: 2
+guid: 28462ffeb092b674d81fe8d4b53fb900
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2037424065034608797
+    second: repercusion_logo_0
+  - first:
+      213: -3843416681273734493
+    second: repercusion_logo_1
+  - first:
+      213: -1803695979009494083
+    second: repercusion_logo_2
+  - first:
+      213: -64902302882458030
+    second: repercusion_logo_3
+  - first:
+      213: 7133416634481592141
+    second: repercusion_logo_4
+  - first:
+      213: 8455770758520868197
+    second: repercusion_logo_5
+  - first:
+      213: -2030161235184680163
+    second: repercusion_logo_6
+  - first:
+      213: -852012350515003623
+    second: repercusion_logo_7
+  - first:
+      213: -7057557793704552358
+    second: repercusion_logo_8
+  - first:
+      213: 1111267479469482547
+    second: repercusion_logo_9
+  - first:
+      213: -8566527000384579628
+    second: repercusion_logo_10
+  - first:
+      213: 8040895878955035773
+    second: repercusion_logo_11
+  - first:
+      213: 2184025631766973053
+    second: repercusion_logo_12
+  - first:
+      213: 8493053655761716858
+    second: repercusion_logo_13
+  - first:
+      213: 450497122431092853
+    second: repercusion_logo_14
+  - first:
+      213: 2424263011330594127
+    second: repercusion_logo_15
+  - first:
+      213: 4759198103162613534
+    second: repercusion_logo_16
+  - first:
+      213: 6664724345710118804
+    second: repercusion_logo_17
+  - first:
+      213: 1359556255791491013
+    second: repercusion_logo_18
+  - first:
+      213: -2035530614039304705
+    second: repercusion_logo_19
+  - first:
+      213: 1568673019562948426
+    second: repercusion_logo_20
+  - first:
+      213: 51158293405101258
+    second: repercusion_logo_21
+  - first:
+      213: -1562408079213226651
+    second: repercusion_logo_22
+  - first:
+      213: -6724428669949107245
+    second: repercusion_logo_23
+  - first:
+      213: 4505911786586582684
+    second: repercusion_logo_24
+  - first:
+      213: -2376877327216490294
+    second: repercusion_logo_25
+  - first:
+      213: 3736948066998960950
+    second: repercusion_logo_26
+  - first:
+      213: -3992580851181925233
+    second: repercusion_logo_27
+  - first:
+      213: -7898030778295695092
+    second: repercusion_logo_28
+  - first:
+      213: 1612715646518312347
+    second: repercusion_logo_29
+  - first:
+      213: -4432918666158166670
+    second: repercusion_logo_30
+  - first:
+      213: -3316115673544063789
+    second: repercusion_logo_31
+  - first:
+      213: -2829081304765736368
+    second: repercusion_logo_32
+  - first:
+      213: -7699992546820884914
+    second: repercusion_logo_33
+  - first:
+      213: -3460425293918969757
+    second: repercusion_logo_34
+  - first:
+      213: -7879562293701175226
+    second: repercusion_logo_35
+  - first:
+      213: 8170881175167677252
+    second: repercusion_logo_36
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: repercusion_logo_0
+      rect:
+        serializedVersion: 2
+        x: 1015
+        y: 422
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9068357462664c10800000000000000
+      internalID: 2037424065034608797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_1
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 336
+        width: 39
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3aa4ed444e079aac0800000000000000
+      internalID: -3843416681273734493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_2
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 23
+        width: 273
+        height: 350
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db3b650401cf7f6e0800000000000000
+      internalID: -1803695979009494083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_3
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 361
+        width: 63
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 256169b03bb691ff0800000000000000
+      internalID: -64902302882458030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_4
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 179
+        width: 82
+        height: 153
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d47432572acfef260800000000000000
+      internalID: 7133416634481592141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_5
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 182
+        width: 68
+        height: 146
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56d85cb44bee85570800000000000000
+      internalID: 8455770758520868197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_6
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 180
+        width: 75
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d138c04ec1b63d3e0800000000000000
+      internalID: -2030161235184680163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_7
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 183
+        width: 70
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91fbe47084b0d24f0800000000000000
+      internalID: -852012350515003623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_8
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 179
+        width: 81
+        height: 153
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a58537444948e0e90800000000000000
+      internalID: -7057557793704552358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_9
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 180
+        width: 76
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 332e83482e30c6f00800000000000000
+      internalID: 1111267479469482547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_10
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 181
+        width: 78
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d7d84f94159d1980800000000000000
+      internalID: -8566527000384579628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_11
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 180
+        width: 73
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7c640d0330079f60800000000000000
+      internalID: 8040895878955035773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_12
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 179
+        width: 25
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7a81d99db73f4e10800000000000000
+      internalID: 2184025631766973053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_13
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 181
+        width: 81
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7682024d436dd570800000000000000
+      internalID: 8493053655761716858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_14
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 108
+        width: 33
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57847dafebc704600800000000000000
+      internalID: 450497122431092853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_15
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 109
+        width: 27
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f459a705d56b4a120800000000000000
+      internalID: 2424263011330594127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_16
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 109
+        width: 28
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1f68b2a5711c0240800000000000000
+      internalID: 4759198103162613534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_17
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 109
+        width: 24
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49703ff2b7bdd7c50800000000000000
+      internalID: 6664724345710118804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_18
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 109
+        width: 31
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c7ac9e163d1ed210800000000000000
+      internalID: 1359556255791491013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_19
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 109
+        width: 26
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff521c4f0b750c3e0800000000000000
+      internalID: -2035530614039304705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_20
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 109
+        width: 12
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a47f9c3dccb05c510800000000000000
+      internalID: 1568673019562948426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_21
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 109
+        width: 31
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acce9b16230c5b000800000000000000
+      internalID: 51158293405101258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_22
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 97
+        width: 28
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5659b444126315ae0800000000000000
+      internalID: -1562408079213226651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_23
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 107
+        width: 28
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d32b3290c70ea2a0800000000000000
+      internalID: -6724428669949107245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_24
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 109
+        width: 26
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9e2db485e6388e30800000000000000
+      internalID: 4505911786586582684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_25
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 97
+        width: 33
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac8c4940aa2a30fd0800000000000000
+      internalID: -2376877327216490294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_26
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 108
+        width: 28
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6334e8db77e4cd330800000000000000
+      internalID: 3736948066998960950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_27
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 107
+        width: 30
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8c46449ed08798c0800000000000000
+      internalID: -3992580851181925233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_28
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 109
+        width: 29
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c09459a4ade846290800000000000000
+      internalID: -7898030778295695092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_29
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 109
+        width: 29
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9d30720654816610800000000000000
+      internalID: 1612715646518312347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_30
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 108
+        width: 27
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27da171b5fb1b72c0800000000000000
+      internalID: -4432918666158166670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_31
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 109
+        width: 27
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d40d4c4d5acaf1d0800000000000000
+      internalID: -3316115673544063789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_32
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 109
+        width: 27
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05a5dbcda851db8d0800000000000000
+      internalID: -2829081304765736368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_33
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 108
+        width: 26
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e46f5913391242590800000000000000
+      internalID: -7699992546820884914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_34
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 109
+        width: 22
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 360ee2087891affc0800000000000000
+      internalID: -3460425293918969757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_35
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 107
+        width: 45
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 648116277db26a290800000000000000
+      internalID: -7879562293701175226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: repercusion_logo_36
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 109
+        width: 30
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 443bbcb332dc46170800000000000000
+      internalID: 8170881175167677252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      repercusion_logo_0: 2037424065034608797
+      repercusion_logo_1: -3843416681273734493
+      repercusion_logo_10: -8566527000384579628
+      repercusion_logo_11: 8040895878955035773
+      repercusion_logo_12: 2184025631766973053
+      repercusion_logo_13: 8493053655761716858
+      repercusion_logo_14: 450497122431092853
+      repercusion_logo_15: 2424263011330594127
+      repercusion_logo_16: 4759198103162613534
+      repercusion_logo_17: 6664724345710118804
+      repercusion_logo_18: 1359556255791491013
+      repercusion_logo_19: -2035530614039304705
+      repercusion_logo_2: -1803695979009494083
+      repercusion_logo_20: 1568673019562948426
+      repercusion_logo_21: 51158293405101258
+      repercusion_logo_22: -1562408079213226651
+      repercusion_logo_23: -6724428669949107245
+      repercusion_logo_24: 4505911786586582684
+      repercusion_logo_25: -2376877327216490294
+      repercusion_logo_26: 3736948066998960950
+      repercusion_logo_27: -3992580851181925233
+      repercusion_logo_28: -7898030778295695092
+      repercusion_logo_29: 1612715646518312347
+      repercusion_logo_3: -64902302882458030
+      repercusion_logo_30: -4432918666158166670
+      repercusion_logo_31: -3316115673544063789
+      repercusion_logo_32: -2829081304765736368
+      repercusion_logo_33: -7699992546820884914
+      repercusion_logo_34: -3460425293918969757
+      repercusion_logo_35: -7879562293701175226
+      repercusion_logo_36: 8170881175167677252
+      repercusion_logo_4: 7133416634481592141
+      repercusion_logo_5: 8455770758520868197
+      repercusion_logo_6: -2030161235184680163
+      repercusion_logo_7: -852012350515003623
+      repercusion_logo_8: -7057557793704552358
+      repercusion_logo_9: 1111267479469482547
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
