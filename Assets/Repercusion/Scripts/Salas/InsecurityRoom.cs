@@ -225,8 +225,7 @@ namespace Repercusion
             if (memories >= totalMemories)
             {
                 if (exitGate != null) exitGate.SetOpen(true);
-                RoomSanity c = GetComponent<RoomSanity>();
-                if (c != null) c.enabled = false;
+                //--sanity keeps draining while she stays in the room: only the corridors are safe
             }
         }
 

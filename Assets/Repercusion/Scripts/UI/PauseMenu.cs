@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -29,6 +29,8 @@ namespace Repercusion
         private void Update()
         {
             if (OptionsPanel.Open) return;
+            //--no pause menu over the game over or the ending screen
+            if (GameOverScreen.Visible || EndScreen.Visible) return;
             //--if reading a tablet, Esc closes it
             if (ReadingPanel.IsOpen || Time.frameCount == ReadingPanel.LastClose) return;
             if (InputReader.KeyDown(KeyCode.Escape) || InputReader.KeyDown(KeyCode.P))

@@ -70,7 +70,13 @@ namespace Repercusion
             Stretch(tb.gameObject);
             EventSystem.current?.SetSelectedGameObject(button);
             //--esc goes back to the main menu
-            MakeText(canvasGO.transform, "MenuHint", "<size=80%>[ESC]</size>  Menú principal", 26, new Color(0.6f, 0.6f, 0.62f), -410 - textY, source);
+            //--bottom-right corner, inside the frame: never crosses the line or the button, whatever the window size
+            TextMeshProUGUI menuHint = MakeText(canvasGO.transform, "MenuHint", "<size=80%>[ESC]</size>  Menú principal", 26, new Color(0.6f, 0.6f, 0.62f), 0, source);
+            RectTransform mh = menuHint.rectTransform;
+            mh.anchorMin = mh.anchorMax = mh.pivot = new Vector2(1f, 0f);
+            mh.sizeDelta = new Vector2(400f, 40f);
+            mh.anchoredPosition = new Vector2(-70f, 62f);
+            menuHint.alignment = TextAlignmentOptions.Right;
             canvasGO.AddComponent<GameOverKeys>();
         }
 

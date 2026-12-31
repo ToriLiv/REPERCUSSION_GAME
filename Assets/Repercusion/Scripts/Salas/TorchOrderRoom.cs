@@ -30,7 +30,7 @@ namespace Repercusion
         [FormerlySerializedAs("radioPizarron")] public float boardRadius = 3.5f;
         [Tooltip("Start arrows, turn off when reaching the board")]
         [FormerlySerializedAs("flechas")] public GameObject arrows;
-        [System.NonSerialized] [FormerlySerializedAs("textoPizarron")] public string boardText = "Solo cuatro números importan.\nPisa sus colores, en orden.";
+        [System.NonSerialized] [FormerlySerializedAs("textoPizarron")] public string boardText = "Solo cuatro logros importan.\nCada uno tiene el color de una alfombra: písalas en orden.";
 
         private static readonly System.Collections.Generic.List<TorchOrderRoom> All = new System.Collections.Generic.List<TorchOrderRoom>();
         private void OnEnable() { All.Add(this); }
@@ -128,12 +128,12 @@ namespace Repercusion
         private UnityEngine.UI.Image viewRing;
         private static Sprite ringSprite;
         [FormerlySerializedAs("posicionUno")] //--where the "1" is inside the board drawing
-        [System.NonSerialized] public Vector2 positionOne = new Vector2(0.224f, 0.35f);
+        [System.NonSerialized] public Vector2 positionOne = new Vector2(0.244f, 0.335f);
         //--positions of 1, 2, 3 and 4 in the drawing
         [System.NonSerialized] public Vector2[] numberPositions =
         {
-            new Vector2(0.224f, 0.35f), new Vector2(0.378f, 0.648f),
-            new Vector2(0.539f, 0.486f), new Vector2(0.825f, 0.324f),
+            new Vector2(0.244f, 0.335f), new Vector2(0.384f, 0.657f),
+            new Vector2(0.523f, 0.456f), new Vector2(0.821f, 0.306f),
         };
         private readonly System.Collections.Generic.List<SpriteRenderer> wallRings = new System.Collections.Generic.List<SpriteRenderer>();
         private int mistakes;
@@ -206,12 +206,12 @@ namespace Repercusion
             background.transform.SetParent(boardView.transform, false);
             RectTransform rf = background.GetComponent<RectTransform>();
             rf.anchorMin = Vector2.zero; rf.anchorMax = Vector2.one; rf.offsetMin = rf.offsetMax = Vector2.zero;
-            background.AddComponent<UnityEngine.UI.Image>().color = new Color(0f, 0f, 0f, 0.8f);
+            background.AddComponent<UnityEngine.UI.Image>().color = new Color(0f, 0f, 0f, 0.95f);   //--almost black: board and text stand out
 
             GameObject img = new GameObject("Board", typeof(RectTransform));
             img.transform.SetParent(boardView.transform, false);
             RectTransform ri = img.GetComponent<RectTransform>();
-            ri.anchorMin = ri.anchorMax = new Vector2(0.5f, 0.58f);
+            ri.anchorMin = ri.anchorMax = new Vector2(0.5f, 0.62f);   //--a bit higher: the text gets its own space below
             ri.sizeDelta = new Vector2(1600f, 620f);
             UnityEngine.UI.Image im = img.AddComponent<UnityEngine.UI.Image>();
             if (sp != null) im.sprite = sp.sprite;
@@ -230,6 +230,18 @@ namespace Repercusion
             viewRing.raycastTarget = false;
 
             TMP_Text reference = GameObject.Find("LightLabel") != null ? GameObject.Find("LightLabel").GetComponent<TMP_Text>() : null;
+
+            //--the text sits on its own soft dark band, apart from the drawing (same band as the game messages)
+            GameObject band = new GameObject("HintBand", typeof(RectTransform));
+            band.transform.SetParent(boardView.transform, false);
+            RectTransform rb = band.GetComponent<RectTransform>();
+            rb.anchorMin = rb.anchorMax = new Vector2(0.5f, 0.14f);
+            rb.sizeDelta = new Vector2(1500f, 210f);
+            UnityEngine.UI.Image bandImage = band.AddComponent<UnityEngine.UI.Image>();
+            bandImage.sprite = HUD.SoftBand();
+            bandImage.color = new Color(0.08f, 0.07f, 0.06f, 0.9f);
+            bandImage.raycastTarget = false;
+
             GameObject t = new GameObject("Hint", typeof(RectTransform));
             t.transform.SetParent(boardView.transform, false);
             RectTransform rt = t.GetComponent<RectTransform>();
@@ -237,10 +249,14 @@ namespace Repercusion
             rt.sizeDelta = new Vector2(1600f, 200f);
             TextMeshProUGUI tx = t.AddComponent<TextMeshProUGUI>();
             if (reference != null) tx.font = reference.font;
-            tx.text = boardText + "\n<size=60%><alpha=#99>Camina para seguir</size>";
-            tx.fontSize = 40f;
+            tx.text = boardText + "\n<size=60%><alpha=#DD>Camina para seguir</size>";
+            tx.fontSize = 46f;
             tx.alignment = TextAlignmentOptions.Center;
-            tx.color = new Color(1f, 0.93f, 0.8f);
+            //--pure white with a dark outline so it reads clearly over the board
+            tx.color = Color.white;
+            tx.fontStyle = FontStyles.Bold;
+            tx.outlineWidth = 0.25f;
+            tx.outlineColor = new Color32(0, 0, 0, 255);
             tx.raycastTarget = false;
         }
 
@@ -330,6 +346,15 @@ namespace Repercusion
         {
             EcoLight j = EcoLight.Player;
             if (j == null) return;
+            //--the "Logros" counter belongs to this room: it only shows while she is inside it
+            if (goal != null)
+            {
+                BoxCollider2D area = GetComponent<BoxCollider2D>();
+                FootMarker fm = j.GetComponent<FootMarker>();
+                Vector2 at = fm != null ? fm.FeetPoint : (Vector2)j.transform.position;
+                bool insideRoom = area == null || area.bounds.Contains(new Vector3(at.x, at.y, area.bounds.center.z));
+                if (goal.gameObject.activeSelf != insideRoom) goal.gameObject.SetActive(insideRoom);
+            }
             if (solved) { if (boardView != null) CloseBoard(); if (promptE != null) promptE.gameObject.SetActive(false); return; }
             FootMarker p = j.GetComponent<FootMarker>();
             Vector2 feet = p != null ? p.FeetPoint : (Vector2)j.transform.position;
@@ -389,6 +414,7 @@ namespace Repercusion
                 else
                 {
                     if (next == 1) Say(0);   //--only the first torch speaks; the last one speaks on solving
+                    else GameManager.Message("Una antorcha se enciende…", 2f);
                     if (sanity != null) sanity.Breather(5f);
                 }
                 UpdateGoal();
@@ -408,7 +434,7 @@ namespace Repercusion
                     for (int i = 0; i < order.Length; i++) names[i] = order[i].color;
                     GameManager.Message("Pista: el orden es " + string.Join(", ", names) + ".", 5f);
                 }
-                else if (sanity != null) sanity.Error("Te apresuraste… algo despertó.");
+                else if (sanity != null) sanity.Error("Ese no era… vuelve a mirar el pizarrón.");
             }
         }
 
@@ -432,7 +458,7 @@ namespace Repercusion
             Checkpoint.Save(1, Vector3.zero);
             UpdateGoal();
             EnemyEcho.ClearAll();
-            if (sanity != null) sanity.enabled = false;
+            //--sanity keeps draining while she stays in the room: only the corridors are safe
         }
     }
 }

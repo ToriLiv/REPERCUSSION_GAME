@@ -97,15 +97,46 @@ namespace Repercusion
             }
         }
 
-        //--no hard box or lines, just a soft shade behind the text
+        //--no hard box or lines: a dark band that fades out to the sides, and white letters with a thin outline
         private void SoftenMessageBand()
         {
             if (messageGroup == null) return;
             UnityEngine.UI.Image bg = messageGroup.GetComponent<UnityEngine.UI.Image>();
-            if (bg != null) bg.color = new Color(0f, 0f, 0f, 0.35f);
+            if (bg != null)
+            {
+                bg.sprite = SoftBand();
+                bg.type = UnityEngine.UI.Image.Type.Simple;
+                bg.color = new Color(0f, 0f, 0f, 0.75f);
+            }
             foreach (Transform child in messageGroup.transform)
                 if (messageText == null || child != messageText.transform) child.gameObject.SetActive(false);
-            if (messageText != null) messageText.color = new Color(0.93f, 0.9f, 0.84f);
+            if (messageText != null)
+            {
+                messageText.color = Color.white;
+                messageText.outlineWidth = 0.18f;
+                messageText.outlineColor = new Color32(0, 0, 0, 255);
+            }
+        }
+
+        //--white band: solid in the middle, fading to nothing at the sides and softly at top and bottom
+        private static Sprite softBand;
+        public static Sprite SoftBand()
+        {
+            if (softBand != null) return softBand;
+            int w = 256, h = 64;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float sx = 1f - Mathf.Abs(x - (w - 1) / 2f) / ((w - 1) / 2f);   //--1 in the middle, 0 at the sides
+                    float sy = 1f - Mathf.Abs(y - (h - 1) / 2f) / ((h - 1) / 2f);
+                    float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(sx * 2.2f)) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(sy * 3f));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            softBand = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            return softBand;
         }
 
         private void RefreshLight(float value)
