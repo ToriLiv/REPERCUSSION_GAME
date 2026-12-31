@@ -72,6 +72,28 @@ namespace Repercusion.Tools
                 "#unity-container.unity-desktop { left: 0; top: 0; transform: none; width: 100%; height: 100% }\n" +
                 "#unity-container.unity-desktop #unity-canvas { width: 100% !important; height: 100% !important }\n" +
                 "#unity-footer { display: none }\n");
+            KeepKeyboardFocus();
+        }
+
+        //--itch.io's fullscreen button changes the page size and the game loses the keyboard until you click it.
+        //--this little script gives the keyboard back to the game every time the size changes or the mouse moves over it
+        private static void KeepKeyboardFocus()
+        {
+            string html = Path.Combine(Folder, "index.html");
+            if (!File.Exists(html)) return;
+            string page = File.ReadAllText(html);
+            if (page.Contains("Repercusion: keep focus")) return;
+            string script =
+                "    <script>/* Repercusion: keep focus */\n" +
+                "      (function () {\n" +
+                "        function focusGame() { var c = document.querySelector('#unity-canvas'); if (c) { window.focus(); c.focus(); } }\n" +
+                "        window.addEventListener('resize', function () { setTimeout(focusGame, 50); });\n" +
+                "        document.addEventListener('fullscreenchange', focusGame);\n" +
+                "        document.addEventListener('mousemove', focusGame);\n" +
+                "        window.addEventListener('load', focusGame);\n" +
+                "      })();\n" +
+                "    </script>\n";
+            File.WriteAllText(html, page.Replace("</body>", script + "  </body>"));
         }
     }
 }

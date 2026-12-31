@@ -90,7 +90,8 @@ namespace Repercusion
 
             float strength = Shake + hit;
             hit = Mathf.MoveTowards(hit, 0f, Time.deltaTime * 1.5f);
-            Vector3 shake = strength > 0f ? (Vector3)(Random.insideUnitCircle * strength) : Vector3.zero;
+            //--paused (timeScale 0): no shake. Before, the hit never faded while paused and the screen kept trembling
+            Vector3 shake = strength > 0f && Time.timeScale > 0f ? (Vector3)(Random.insideUnitCircle * strength) : Vector3.zero;
             transform.position = baseCam + shake + SanityShake() + Corridor();
         }
 

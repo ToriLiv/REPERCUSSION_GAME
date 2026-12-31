@@ -15,6 +15,8 @@ namespace Repercusion.Tools
         [MenuItem("Repercusión/20. Ordenar barricadas de la sala 4", priority = 39)]
         public static void Tidy()
         {
+            //--from the command line no scene is open: open the game scene
+            if (GameObject.Find("Room4_Chase") == null) EditorSceneManager.OpenScene("Assets/Repercusion/Scenes/Demo.unity");
             GameObject room = GameObject.Find("Room4_Chase");
             Transform root = room != null ? room.transform.Find("Barricades") : null;
             if (root == null) { Debug.LogError("Repercusión: no encontré Room4_Chase/Barricades"); return; }
@@ -52,7 +54,10 @@ namespace Repercusion.Tools
                     used += h + GAP;
                 }
                 //--fill the space left with single small pieces (chairs, crates...) taken from the room's furniture
-                List<SpriteRenderer> smalls = SmallPieces(room.transform);
+                //--only the first time: if it already has extra pieces, don't add more
+                bool hasExtras = false;
+                foreach (Transform piece in barricade) if (piece.name.StartsWith("Extra_")) hasExtras = true;
+                List<SpriteRenderer> smalls = hasExtras ? new List<SpriteRenderer>() : SmallPieces(room.transform);
                 int tries = 0;
                 while (smalls.Count > 0 && tries++ < 12)
                 {
@@ -76,15 +81,26 @@ namespace Repercusion.Tools
                 }
                 used = Mathf.Max(0.5f, used - GAP);
 
-                //--the collider covers exactly the drawn pile
+                //--the collider covers exactly what is drawn: the box around every visible piece
+                //--(wide pieces like a table with its chair are wider than the barricade, so measure them)
                 BoxCollider2D box = barricade.GetComponent<BoxCollider2D>();
                 if (box != null)
                 {
-                    Undo.RecordObject(box, "Ordenar");
-                    float low = fromBottom ? floorMin : floorMax - used;
-                    float centerY = low + used / 2f;
-                    box.size = new Vector2(box.size.x, used);
-                    box.offset = new Vector2(0f, centerY - barricade.position.y);
+                    bool any = false;
+                    Bounds all = new Bounds(barricade.position, Vector3.zero);
+                    foreach (Transform piece in barricade)
+                    {
+                        if (!piece.gameObject.activeSelf) continue;
+                        Bounds pb = DrawnBounds(piece);
+                        if (!any) { all = pb; any = true; } else all.Encapsulate(pb);
+                    }
+                    if (any)
+                    {
+                        Undo.RecordObject(box, "Ordenar");
+                        const float INSET = 0.1f;   //--a little smaller than the drawing so it feels fair
+                        box.size = new Vector2(Mathf.Max(0.3f, all.size.x - INSET * 2f), Mathf.Max(0.3f, all.size.y - INSET * 2f));
+                        box.offset = (Vector2)(all.center - barricade.position);
+                    }
                 }
             }
             EditorSceneManager.MarkSceneDirty(room.scene);
