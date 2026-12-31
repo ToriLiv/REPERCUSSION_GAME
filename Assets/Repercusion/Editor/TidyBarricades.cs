@@ -81,25 +81,25 @@ namespace Repercusion.Tools
                 }
                 used = Mathf.Max(0.5f, used - GAP);
 
-                //--the collider covers exactly what is drawn: the box around every visible piece
-                //--(wide pieces like a table with its chair are wider than the barricade, so measure them)
-                BoxCollider2D box = barricade.GetComponent<BoxCollider2D>();
-                if (box != null)
+                //--one collider per visible piece, the size of its drawing (a bit smaller so it feels fair).
+                //--a single big box around the whole pile left invisible walls in the empty spaces between pieces
+                const float INSET = 0.08f;
+                BoxCollider2D whole = barricade.GetComponent<BoxCollider2D>();
+                if (whole != null) Undo.DestroyObjectImmediate(whole);
+                foreach (Transform piece in barricade)
                 {
-                    bool any = false;
-                    Bounds all = new Bounds(barricade.position, Vector3.zero);
-                    foreach (Transform piece in barricade)
+                    foreach (BoxCollider2D old in piece.GetComponentsInChildren<BoxCollider2D>(true)) Undo.DestroyObjectImmediate(old);
+                    if (!piece.gameObject.activeSelf) continue;
+                    //--each drawing inside the piece (a table, its chair...) gets its own box
+                    foreach (SpriteRenderer sr in piece.GetComponentsInChildren<SpriteRenderer>())
                     {
-                        if (!piece.gameObject.activeSelf) continue;
-                        Bounds pb = DrawnBounds(piece);
-                        if (!any) { all = pb; any = true; } else all.Encapsulate(pb);
-                    }
-                    if (any)
-                    {
-                        Undo.RecordObject(box, "Ordenar");
-                        const float INSET = 0.1f;   //--a little smaller than the drawing so it feels fair
-                        box.size = new Vector2(Mathf.Max(0.3f, all.size.x - INSET * 2f), Mathf.Max(0.3f, all.size.y - INSET * 2f));
-                        box.offset = (Vector2)(all.center - barricade.position);
+                        if (sr.sprite == null) continue;
+                        Bounds local = sr.sprite.bounds;   //--in the sprite's own units, before scale
+                        BoxCollider2D c = Undo.AddComponent<BoxCollider2D>(sr.gameObject);
+                        Vector3 scale = sr.transform.lossyScale;
+                        float ix = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.x)), iy = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.y));
+                        c.size = new Vector2(Mathf.Max(0.2f, local.size.x - ix * 2f), Mathf.Max(0.2f, local.size.y - iy * 2f));
+                        c.offset = local.center;
                     }
                 }
             }

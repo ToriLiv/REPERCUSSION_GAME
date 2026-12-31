@@ -60,21 +60,45 @@ namespace Repercusion.Tools
                 sr.gameObject.name = info.name + "_" + n;
                 used.Add(sr.gameObject.name);
 
-                //--solid foot, like the furniture of the rooms: she bumps into the base, not the whole drawing
-                if (info.solid && sr.GetComponent<Collider2D>() == null)
-                {
-                    Vector2 size = sr.sprite.bounds.size;
-                    Vector2 center = sr.sprite.bounds.center;
-                    BoxCollider2D c = Undo.AddComponent<BoxCollider2D>(sr.gameObject);
-                    c.size = new Vector2(size.x * 0.8f, 0.3f);
-                    c.offset = new Vector2(center.x, center.y - size.y / 2f + 0.15f);
-                }
+                count++;
+            }
+
+            //--every solid new prop that is not height sorted yet: collider the size of its drawing and
+            //--height sorting, like the barricade furniture, so she can't walk or be drawn over it
+            HashSet<string> solidNames = new HashSet<string>();
+            foreach (var pair in NAMES) if (pair.Value.solid) solidNames.Add(pair.Value.name);
+            foreach (SpriteRenderer sr in Object.FindObjectsByType<SpriteRenderer>())
+            {
+                if (sr.sprite == null) continue;
+                string name = sr.gameObject.name;
+                int cut = name.LastIndexOf('_');
+                if (cut <= 0 || !solidNames.Contains(name.Substring(0, cut))) continue;
+                if (sr.GetComponent<HeightSorting>() != null) continue;   //--older props keep how they were
+                SolidLikeFurniture(sr);
                 count++;
             }
             UnityEngine.SceneManagement.Scene scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("Repercusión: " + count + " props nuevos ordenados");
+        }
+
+        //--box the size of the drawing (a bit smaller) and height sorting from its base
+        private static void SolidLikeFurniture(SpriteRenderer sr)
+        {
+            const float INSET = 0.08f;
+            Bounds local = sr.sprite.bounds;
+            Vector3 scale = sr.transform.lossyScale;
+            float ix = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.x)), iy = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.y));
+            foreach (BoxCollider2D old in sr.GetComponents<BoxCollider2D>()) Undo.DestroyObjectImmediate(old);
+            BoxCollider2D c = Undo.AddComponent<BoxCollider2D>(sr.gameObject);
+            c.size = new Vector2(Mathf.Max(0.2f, local.size.x - ix * 2f), Mathf.Max(0.2f, local.size.y - iy * 2f));
+            c.offset = local.center;
+
+            HeightSorting hs = sr.GetComponent<HeightSorting>();
+            if (hs == null) hs = Undo.AddComponent<HeightSorting>(sr.gameObject);
+            Undo.RecordObject(hs, "Props");
+            hs.foot = local.min.y * scale.y;   //--the base of the drawing, in world units from its pivot
         }
     }
 }
