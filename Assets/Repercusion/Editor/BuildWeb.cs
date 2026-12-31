@@ -19,6 +19,8 @@ namespace Repercusion.Tools
             //--gzip files, and the page unpacks them itself if the server can't (itch.io needs this)
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
+            //--unique file names every build, so the browser and itch never load an old cached copy
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
 
             //--keeps the game drawing when the page has focus elsewhere
             //--(itch.io's fullscreen button is outside the game, so without this the screen stays black until a click)

@@ -81,31 +81,116 @@ namespace Repercusion.Tools
                 }
                 used = Mathf.Max(0.5f, used - GAP);
 
-                //--one collider per visible piece, the size of its drawing (a bit smaller so it feels fair).
-                //--a single big box around the whole pile left invisible walls in the empty spaces between pieces
-                const float INSET = 0.08f;
+                //--colliders on the BASE of each piece (top-down style: the upper part of a drawing is height,
+                //--not floor). Each base reaches up to the next piece of the pile, or to the wall, so the space
+                //--"behind" a piece that is really covered by furniture can't be crossed
                 BoxCollider2D whole = barricade.GetComponent<BoxCollider2D>();
                 if (whole != null) Undo.DestroyObjectImmediate(whole);
+                List<Transform> shown = new List<Transform>();
                 foreach (Transform piece in barricade)
                 {
                     foreach (BoxCollider2D old in piece.GetComponentsInChildren<BoxCollider2D>(true)) Undo.DestroyObjectImmediate(old);
-                    if (!piece.gameObject.activeSelf) continue;
-                    //--each drawing inside the piece (a table, its chair...) gets its own box
-                    foreach (SpriteRenderer sr in piece.GetComponentsInChildren<SpriteRenderer>())
-                    {
-                        if (sr.sprite == null) continue;
-                        Bounds local = sr.sprite.bounds;   //--in the sprite's own units, before scale
-                        BoxCollider2D c = Undo.AddComponent<BoxCollider2D>(sr.gameObject);
-                        Vector3 scale = sr.transform.lossyScale;
-                        float ix = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.x)), iy = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.y));
-                        c.size = new Vector2(Mathf.Max(0.2f, local.size.x - ix * 2f), Mathf.Max(0.2f, local.size.y - iy * 2f));
-                        c.offset = local.center;
-                    }
+                    if (piece.gameObject.activeSelf) shown.Add(piece);
+                }
+                shown.Sort((a, b) => DrawnBounds(a).min.y.CompareTo(DrawnBounds(b).min.y));
+                for (int i = 0; i < shown.Count; i++)
+                {
+                    Bounds pb = DrawnBounds(shown[i]);
+                    float bottom = pb.min.y + 0.05f;
+                    float top;
+                    if (i + 1 < shown.Count) top = DrawnBounds(shown[i + 1]).min.y + 0.05f;   //--up to the next piece
+                    else if (!fromBottom) top = area.max.y;                                     //--pile hangs from the wall
+                    else top = pb.min.y + BaseHeight(pb.size.y);                                //--last piece: only its base
+                    top = Mathf.Max(top, bottom + 0.3f);
+                    BoxCollider2D c = Undo.AddComponent<BoxCollider2D>(shown[i].gameObject);
+                    Vector3 scale = shown[i].lossyScale;
+                    float sx = Mathf.Max(0.01f, Mathf.Abs(scale.x)), sy = Mathf.Max(0.01f, Mathf.Abs(scale.y));
+                    c.size = new Vector2(pb.size.x * 0.85f / sx, (top - bottom) / sy);
+                    Vector3 center = new Vector3(pb.center.x, (bottom + top) / 2f, 0f) - shown[i].position;
+                    c.offset = new Vector2(center.x / scale.x, center.y / scale.y);
                 }
             }
+            SeparateLooseProps(room.transform, root, area);
             EditorSceneManager.MarkSceneDirty(room.scene);
             EditorSceneManager.SaveScene(room.scene);
             Debug.Log("Repercusión: barricadas de la sala 4 ordenadas");
+        }
+
+        //--the props placed by hand around the barricades (crates, cabinets, lanterns...) can end up
+        //--drawn over a barricade or over each other. Each one slides sideways to the nearest free spot,
+        //--leaving a small space around it, so every object is seen whole
+        private static void SeparateLooseProps(Transform room, Transform barricades, Bounds area)
+        {
+            const float SPACE = 0.2f;   //--free space kept around every object
+            List<Bounds> taken = new List<Bounds>();
+            foreach (SpriteRenderer sr in barricades.GetComponentsInChildren<SpriteRenderer>())
+                if (sr.sprite != null) taken.Add(SpriteBox(sr));
+            Transform torches = room.Find("Torches");
+            if (torches != null)
+                foreach (SpriteRenderer sr in torches.GetComponentsInChildren<SpriteRenderer>())
+                    if (sr.sprite != null) taken.Add(SpriteBox(sr));
+
+            //--loose props: solid (collider + height sorting), inside the room, not part of a barricade
+            List<SpriteRenderer> loose = new List<SpriteRenderer>();
+            foreach (SpriteRenderer sr in Object.FindObjectsByType<SpriteRenderer>())
+            {
+                if (sr.sprite == null || sr.transform.IsChildOf(barricades)) continue;
+                if (torches != null && sr.transform.IsChildOf(torches)) continue;
+                if (sr.GetComponent<BoxCollider2D>() == null || sr.GetComponent<HeightSorting>() == null) continue;
+                Vector3 p = sr.transform.position;
+                if (!area.Contains(new Vector3(p.x, p.y, area.center.z))) continue;
+                loose.Add(sr);
+            }
+            loose.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+
+            foreach (SpriteRenderer sr in loose)
+            {
+                Bounds box = SpriteBox(sr);
+                float best = 0f;
+                bool found = false;
+                //--try 0, then a bit right/left, further each time (up to 4 m)
+                for (int step = 0; step <= 40 && !found; step++)
+                {
+                    for (int side = 0; side < (step == 0 ? 1 : 2) && !found; side++)
+                    {
+                        float dx = step * 0.1f * (side == 0 ? 1f : -1f);
+                        Bounds moved = box;
+                        moved.center += new Vector3(dx, 0f, 0f);
+                        if (moved.min.x < area.min.x + 0.5f || moved.max.x > area.max.x - 0.5f) continue;
+                        if (!Hits(moved, taken, SPACE)) { best = dx; found = true; }
+                    }
+                }
+                if (found && best != 0f)
+                {
+                    Undo.RecordObject(sr.transform, "Separar props");
+                    sr.transform.position += new Vector3(best, 0f, 0f);
+                    box.center += new Vector3(best, 0f, 0f);
+                }
+                taken.Add(box);
+            }
+        }
+
+        //--how much of a drawing is "floor": a third of tall furniture, half of low pieces
+        public static float BaseHeight(float drawnHeight)
+        {
+            return drawnHeight > 1.4f ? drawnHeight * 0.3f : drawnHeight * 0.5f;
+        }
+
+        private static bool Hits(Bounds box, List<Bounds> others, float space)
+        {
+            foreach (Bounds o in others)
+                if (box.min.x < o.max.x + space && box.max.x > o.min.x - space &&
+                    box.min.y < o.max.y + space && box.max.y > o.min.y - space) return true;
+            return false;
+        }
+
+        //--world box of one drawing
+        private static Bounds SpriteBox(SpriteRenderer sr)
+        {
+            Vector3 scale = sr.transform.lossyScale;
+            Bounds local = sr.sprite.bounds;
+            Vector3 c = sr.transform.position + Vector3.Scale(local.center, scale);
+            return new Bounds(new Vector3(c.x, c.y, 0f), new Vector3(Mathf.Abs(local.size.x * scale.x), Mathf.Abs(local.size.y * scale.y), 0f));
         }
 
         //--single sprites of the room's furniture that are short (up to 1.2 m tall) and narrower than the barricade

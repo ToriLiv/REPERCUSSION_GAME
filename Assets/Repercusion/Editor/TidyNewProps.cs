@@ -73,7 +73,7 @@ namespace Repercusion.Tools
                 string name = sr.gameObject.name;
                 int cut = name.LastIndexOf('_');
                 if (cut <= 0 || !solidNames.Contains(name.Substring(0, cut))) continue;
-                if (sr.GetComponent<HeightSorting>() != null) continue;   //--older props keep how they were
+                if (sr.GetComponent<HeightSorting>() != null && sr.GetComponent<BoxCollider2D>() == null) continue;   //--older decor without collider stays as it was
                 SolidLikeFurniture(sr);
                 count++;
             }
@@ -83,17 +83,17 @@ namespace Repercusion.Tools
             Debug.Log("Repercusión: " + count + " props nuevos ordenados");
         }
 
-        //--box the size of the drawing (a bit smaller) and height sorting from its base
+        //--collider on the base of the drawing (top-down style) and height sorting from its base
         private static void SolidLikeFurniture(SpriteRenderer sr)
         {
-            const float INSET = 0.08f;
             Bounds local = sr.sprite.bounds;
             Vector3 scale = sr.transform.lossyScale;
-            float ix = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.x)), iy = INSET / Mathf.Max(0.01f, Mathf.Abs(scale.y));
+            float sy = Mathf.Max(0.01f, Mathf.Abs(scale.y));
+            float baseH = TidyBarricades.BaseHeight(local.size.y * sy) / sy;   //--in the sprite's own units
             foreach (BoxCollider2D old in sr.GetComponents<BoxCollider2D>()) Undo.DestroyObjectImmediate(old);
             BoxCollider2D c = Undo.AddComponent<BoxCollider2D>(sr.gameObject);
-            c.size = new Vector2(Mathf.Max(0.2f, local.size.x - ix * 2f), Mathf.Max(0.2f, local.size.y - iy * 2f));
-            c.offset = local.center;
+            c.size = new Vector2(local.size.x * 0.85f, baseH);
+            c.offset = new Vector2(local.center.x, local.min.y + baseH / 2f);
 
             HeightSorting hs = sr.GetComponent<HeightSorting>();
             if (hs == null) hs = Undo.AddComponent<HeightSorting>(sr.gameObject);
