@@ -87,9 +87,6 @@ namespace Repercusion
 
         public void ReturnToCenter(GameObject player)
         {
-            EchoRecorder recorder = player.GetComponent<EchoRecorder>();
-            if (recorder != null) recorder.LeaveRoom(null);
-
             if (centerPoint != null) Teleport(player, centerPoint.position);
 
             onOutOfLight?.Invoke();

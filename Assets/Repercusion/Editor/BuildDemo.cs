@@ -12,7 +12,7 @@ namespace Repercusion.Tools
     {
         //--demo starts inside room 1, by the entrance
         private static readonly Vector3 PLAYER_START = new Vector3(-8.5f, 39.5f, 0f);
-        private const string GAME_SCENE = "Assets/Repercusion/Escenas/Demo.unity";
+        private const string GAME_SCENE = "Assets/Repercusion/Scenes/Demo.unity";
 
         public static string Folder =>
             Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.DesktopDirectory), "Repercusion_Build");

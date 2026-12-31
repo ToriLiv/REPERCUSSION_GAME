@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -29,7 +29,7 @@ namespace Repercusion
             canvas.sortingOrder = 500;
             CanvasScaler cs = canvasGO.AddComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1920, 1080);
+            cs.referenceResolution = GameSettings.UIReference;
             cs.matchWidthOrHeight = 0.5f;
             canvasGO.AddComponent<GraphicRaycaster>();
             if (Object.FindAnyObjectByType<EventSystem>() == null)

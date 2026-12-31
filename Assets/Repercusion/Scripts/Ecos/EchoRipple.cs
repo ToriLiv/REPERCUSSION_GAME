@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Repercusion
 {
@@ -12,20 +12,25 @@ namespace Repercusion
         private float delay;
         private const float DURATION = 0.7f, START = 0.3f, END = 2.4f;
         private static readonly Color TURQUOISE = new Color(0.35f, 0.92f, 0.94f, 0.75f);
+        //--red rings: the echo just hit her
+        public static readonly Color RED = new Color(0.95f, 0.18f, 0.18f, 0.85f);
+        private Color tint;
 
-        public static void Spawn(Vector2 feet, SpriteRenderer echo)
+        public static void Spawn(Vector2 feet, SpriteRenderer echo) { Spawn(feet, echo, TURQUOISE); }
+
+        public static void Spawn(Vector2 feet, SpriteRenderer echo, Color color)
         {
-            //--two rings, the second a moment later: an echo of the echo
-            Make(feet, echo, 0f);
-            Make(feet, echo, 0.12f);
+            //--a single ring
+            Make(feet, echo, 0f, color);
         }
 
-        private static void Make(Vector2 feet, SpriteRenderer echo, float delay)
+        private static void Make(Vector2 feet, SpriteRenderer echo, float delay, Color color)
         {
             GameObject go = new GameObject("EchoRipple");
             go.transform.position = new Vector3(feet.x, feet.y, 0f);
             EchoRipple r = go.AddComponent<EchoRipple>();
             r.delay = delay;
+            r.tint = color;
             r.sr = go.AddComponent<SpriteRenderer>();
             r.sr.sprite = Ring();
             //--unlit: the ring glows on its own, also in the dark rooms
@@ -36,7 +41,7 @@ namespace Repercusion
             }
             if (unlit != null) r.sr.sharedMaterial = unlit;
             if (echo != null) { r.sr.sortingLayerID = echo.sortingLayerID; r.sr.sortingOrder = echo.sortingOrder - 1; }
-            r.sr.color = new Color(TURQUOISE.r, TURQUOISE.g, TURQUOISE.b, 0f);
+            r.sr.color = new Color(color.r, color.g, color.b, 0f);
             r.Apply(0f);
         }
 
@@ -55,7 +60,7 @@ namespace Repercusion
             float size = Mathf.Lerp(START, END, ease);
             //--flat ellipse: it lies on the floor seen from above
             transform.localScale = new Vector3(size, size * 0.5f, 1f);
-            Color c = TURQUOISE;
+            Color c = tint;
             c.a *= delay > 0f ? 0f : (1f - k);
             sr.color = c;
         }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -6,6 +6,9 @@ namespace Repercusion
 {
     //--Eco's "life"
     [DisallowMultipleComponent]
+
+    //--the light that Eco carries, when it runs out she dies, in UI is "cordura" 
+    //--Drain/DrainWithHit reduces the light, hit feedback is played, and if it reaches 0 she dies or loses sanity. Restore increases the light, Fill sets it to max.
     public class EcoLight : MonoBehaviour
     {
         [FormerlySerializedAs("luzMaxima")] public float maxLight = 100f;
@@ -60,6 +63,13 @@ namespace Repercusion
             if (Time.time < invulnerableUntil) return;
             invulnerableUntil = Time.time + invulnerable;
             if (feedback && !DebugTools.GodMode) HitFeedback.Play(this);
+            //--an echo hurt her (any room): red rings at her feet
+            if (Cause == "eco" || Cause == "embestida" || Cause == "acechador" || Cause == "vigia")
+            {
+                FootMarker foot = GetComponent<FootMarker>();
+                Vector2 feet = foot != null ? foot.FeetPoint : (Vector2)transform.position;
+                EchoRipple.Spawn(feet, GetComponentInChildren<SpriteRenderer>(), EchoRipple.RED);
+            }
             Drain(amount);
         }
 
@@ -81,14 +91,8 @@ namespace Repercusion
                 room.LoseSanity();
                 return;
             }
-            //--inside a room
-            EchoRecorder recorder = GetComponent<EchoRecorder>();
-            if (recorder != null && recorder.InRoom)
-            {
-                recorder.RestartRoom();
-                GameManager.Message("Tu luz se apagó... tus ecos se desvanecen");
-            }
-            else if (GameManager.Instance != null) GameManager.Instance.ReturnToCenter(gameObject);
+            //--outside every room: back to the start
+            if (GameManager.Instance != null) GameManager.Instance.ReturnToCenter(gameObject);
             lightLevel = maxLight;
             fadingOut = false;
             Notify();

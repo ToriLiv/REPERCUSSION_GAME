@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -27,7 +27,7 @@ namespace Repercusion
             c.sortingOrder = 500;
             CanvasScaler cs = go.AddComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1920, 1080);
+            cs.referenceResolution = GameSettings.UIReference;
             cs.matchWidthOrHeight = 0.5f;
             go.AddComponent<GraphicRaycaster>();
             current = go.AddComponent<OptionsPanel>();
@@ -68,7 +68,8 @@ namespace Repercusion
             TMP_FontAsset font = Font();
             Image dim = Box("Dim", transform, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
             RectTransform dr = dim.rectTransform; dr.anchorMin = Vector2.zero; dr.anchorMax = Vector2.one; dr.offsetMin = dr.offsetMax = Vector2.zero;
-            dim.color = new Color(0f, 0f, 0f, 0.78f);
+            //--solid black background so the options read clearly over the game
+            dim.color = new Color(0f, 0f, 0f, 1f);
 
             RectTransform panel = Box("Panel", transform, new Vector2(760, 620), Vector2.zero);
             Text("Opciones", panel, 64, new Vector2(0, 240), font, TextAlignmentOptions.Center).fontStyle = FontStyles.Italic;

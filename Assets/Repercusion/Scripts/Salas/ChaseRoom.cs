@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -162,6 +162,8 @@ namespace Repercusion
                     TopDownCamera.Kick(0.2f);
                     GameSounds.Play(GameSounds.Kind.Trap, 0.9f);
                     HitFeedback.BlinkOnly(j);
+                    //--red rings: the shadow hurt her, same as any echo
+                    EchoRipple.Spawn(feet, j.GetComponentInChildren<SpriteRenderer>(), EchoRipple.RED);
                 }
             }
 
@@ -173,6 +175,8 @@ namespace Repercusion
                 float x = Mathf.Min(feet.x + Random.Range(6f, 8f), area.max.x - 1.5f);
                 Vector2 p = new Vector2(x, Random.Range(area.min.y + 1f, area.max.y - 1f));
                 if (goal != null && Vector2.Distance(p, goal.position) < 3f) p = new Vector2(front + 0.5f, p.y);
+                //--torches stand by the top wall: if it would be born next to one, it comes out by the bottom wall instead
+                if (EnemyEcho.InFire(p)) p.y = area.min.y + 1.2f;
                 EnemyEcho e = EnemyEcho.Create(j, p, transform, echoFront, echoBack, echoRight, echoLeft);
                 if (e != null) { e.speed = echoSpeed; echoes.Add(e); }
             }
@@ -588,18 +592,11 @@ namespace Repercusion
             return false;
         }
 
-        //--torches are solid
+        //--torches are solid, sorted by height and count as fire (see TorchSpots)
         private void TorchCollider()
         {
             foreach (Light2D l in lights)
-            {
-                if (l == null || l.transform.parent == null) continue;
-                GameObject a = l.transform.parent.gameObject;
-                if (a.GetComponent<Collider2D>() != null) continue;
-                BoxCollider2D c = a.AddComponent<BoxCollider2D>();
-                c.size = new Vector2(0.7f, 0.5f);
-                c.offset = new Vector2(0f, -0.35f);
-            }
+                if (l != null && l.transform.parent != null) TorchSpots.Register(l.transform.parent);
         }
 
         private Vector2 Inside(Vector2 p)

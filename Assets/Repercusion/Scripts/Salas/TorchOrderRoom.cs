@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.Rendering.Universal;
@@ -199,7 +199,7 @@ namespace Repercusion
             c.sortingOrder = 400;
             UnityEngine.UI.CanvasScaler cs = boardView.AddComponent<UnityEngine.UI.CanvasScaler>();
             cs.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1920, 1080);
+            cs.referenceResolution = GameSettings.UIReference;
             cs.matchWidthOrHeight = 0.5f;
 
             GameObject background = new GameObject("Background", typeof(RectTransform));

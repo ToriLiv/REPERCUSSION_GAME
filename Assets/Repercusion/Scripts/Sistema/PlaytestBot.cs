@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -42,12 +42,15 @@ namespace Repercusion
 
             yield return Movement();
             yield return Room1Drain();
-            yield return FireWearsOut();
+            yield return Room1Top();
+            yield return EchoChases();
+            yield return FireBurnsEcho();
             yield return Room2Memories();
             yield return Room2TakeMemory();
             yield return Room2WatcherHit();
             yield return Room3Escape();
             yield return Room4Shadow();
+            yield return Room4Crossing();
             yield return GameOverCheck();
             yield return EndScreenFont();
 
@@ -85,20 +88,55 @@ namespace Repercusion
                   "room " + (RoomSanity.Active != null ? RoomSanity.Active.name : "none") + ", " + before.ToString("0.00") + " -> " + after.ToString("0.00") + (fire ? " (standing in fire)" : ""));
         }
 
-        //--2b) the fire stops protecting after a while
-        private IEnumerator FireWearsOut()
+        //--2a) the trigger of room 1 covers its whole floor (y 36 to 48): echoes don't vanish at the top
+        private IEnumerator Room1Top()
+        {
+            TorchOrderRoom room = Object.FindAnyObjectByType<TorchOrderRoom>();
+            if (room == null) yield break;
+            Bounds b = room.GetComponent<BoxCollider2D>().bounds;
+            Check("Room 1 area covers the whole floor", b.min.y <= 36.1f && b.max.y >= 47.9f, "y " + b.min.y.ToString("0.0") + " to " + b.max.y.ToString("0.0"));
+        }
+
+        //--2b) away from fire, an echo comes for her and stays alive (it doesn't vanish on its own)
+        private IEnumerator EchoChases()
         {
             EcoLight j = EcoLight.Player;
-            TorchOrderRoom room = Object.FindAnyObjectByType<TorchOrderRoom>();
+            EnemyEcho.ClearAll();
+            yield return null;
+            RoomSanity room = RoomSanity.Active;
+            if (room == null) { Line("   (not inside a room, echo test skipped)"); yield break; }
+            Vector2 feet = Feet(j);
+            Vector2 spawn = feet + Vector2.right * 3.5f;
+            if (!EchoNavGrid.Free(spawn)) spawn = feet + Vector2.left * 3.5f;
+            EnemyEcho e = EnemyEcho.Create(j, spawn, room.transform);
+            float start = Vector2.Distance(e.transform.position, j.transform.position);
+            yield return new WaitForSeconds(2.5f);
+            bool alive = e != null;
+            float end = alive ? Vector2.Distance(e.transform.position, j.transform.position) : -1f;
+            Check("Echo stays alive away from fire", alive, alive ? "ok" : "it vanished");
+            Check("Echo moves toward her", alive && end < start, start.ToString("0.0") + " -> " + end.ToString("0.0") + " m");
+            EnemyEcho.ClearAll();
+        }
+
+        //--2c) next to a lit fire: the echo burns, and the fire does not heal
+        private IEnumerator FireBurnsEcho()
+        {
+            EcoLight j = EcoLight.Player;
             Vector2 fire;
-            if (room == null || !TorchOrderRoom.NearestFire(Feet(j), out fire)) { Line("   (no lit fire in room 1, fire test skipped)"); yield break; }
+            if (!TorchOrderRoom.NearestFire(Feet(j), out fire)) { Line("   (no lit fire, fire test skipped)"); yield break; }
             GameManager.Teleport(j.gameObject, fire + Vector2.down * 0.6f - (Feet(j) - (Vector2)j.transform.position));
+            yield return new WaitForSeconds(0.3f);
+            bool inFire = EnemyEcho.Repels(Feet(j));
+            j.Drain(40f);
+            float before = j.NormalizedLight;
+            RoomSanity room = RoomSanity.Active;
+            EnemyEcho e = EnemyEcho.Create(j, Feet(j) + Vector2.right * 2.5f, room != null ? room.transform : null);
+            yield return new WaitForSeconds(5f);
+            Check("Standing in fire", inFire, "");
+            Check("Fire burns the echo", e == null, e == null ? "burned" : "still there");
+            Check("Fire does not heal", j.NormalizedLight <= before + 0.001f, before.ToString("0.00") + " -> " + j.NormalizedLight.ToString("0.00"));
             j.Fill();
-            yield return new WaitForSeconds(4f);
-            float early = j.NormalizedLight;
-            yield return new WaitForSeconds(7f);
-            float late = j.NormalizedLight;
-            Check("Fire wears out after a while", !EnemyEcho.InFire(Feet(j)) || late < early, early.ToString("0.00") + " -> " + late.ToString("0.00"));
+            EnemyEcho.ClearAll();
         }
 
         //--3) room 2 memories: same look, they hop away, never leave the room, never bunch up
@@ -213,6 +251,19 @@ namespace Repercusion
             j.Fill();
             //--stand on the key
             GameManager.Teleport(j.gameObject, (Vector2)room.key.position - (Feet(j) - (Vector2)j.transform.position));
+            //--the key breaks: walk into each piece of furniture that hides a half
+            yield return new WaitForSeconds(1.5f);
+            Collider2D[] spots = room.HalfSpots;
+            Check("Room 3: key breaks into 2 halves", spots.Length == 2, spots.Length + " halves");
+            foreach (Collider2D spot in spots)
+            {
+                if (spot == null) continue;
+                Vector2 below = new Vector2(spot.bounds.center.x, spot.bounds.min.y - 0.5f);
+                GameManager.Teleport(j.gameObject, below - (Feet(j) - (Vector2)j.transform.position));
+                yield return Walk(Vector2.up, 0.5f);
+                yield return new WaitForSeconds(0.5f);
+            }
+            Check("Room 3: both halves found", room.HalfSpots.Length == 0, room.HalfSpots.Length + " left");
             float keyToExit = Vector2.Distance(room.key.position, room.exit.position);
             float start = Time.time, firstEcho = -1f;
             int rubble = 0; bool blinked = false;
@@ -257,6 +308,33 @@ namespace Repercusion
             float atTouch = j.NormalizedLight;
             yield return new WaitForSeconds(2f);   //--how much 2 seconds inside the shadow cost
             Check("Room 4 shadow hits (blink + sound)", blinked, "sanity " + before.ToString("0.00") + " -> " + atTouch.ToString("0.00") + ", 2 s later " + j.NormalizedLight.ToString("0.00"));
+            EnemyEcho.ClearAll();
+        }
+
+        //--5b) the end of room 4 can be crossed: no invisible wall where the room used to end (x 39-40)
+        private IEnumerator Room4Crossing()
+        {
+            ChaseRoom room = Object.FindAnyObjectByType<ChaseRoom>(FindObjectsInactive.Include);
+            if (room == null || room.goal == null) yield break;
+            EcoLight j = EcoLight.Player;
+            EnemyEcho.ClearAll();
+            DebugTools.GodMode = true;   //--this test only checks the way, not the damage
+            j.Fill();
+            //--top lane, between barricades 6 and 7, then along the top past the old end wall
+            Vector2 start = new Vector2(room.goal.position.x - 13f, room.goal.position.y - 0.7f);
+            Vector2 target = new Vector2(room.goal.position.x - 6f, room.goal.position.y - 0.7f);
+            GameManager.Teleport(j.gameObject, start - (Feet(j) - (Vector2)j.transform.position));
+            yield return new WaitForSeconds(0.3f);
+            for (float t = 0f; t < 5f; t += Time.deltaTime)
+            {
+                Vector2 to = target - Feet(j);
+                if (to.magnitude < 0.6f) break;
+                TopDownMovement.BotInput = to.normalized;
+                yield return null;
+            }
+            TopDownMovement.BotInput = null;
+            Check("Room 4: no invisible wall before the goal", Feet(j).x > target.x - 1f, "reached x " + Feet(j).x.ToString("0.0") + " (target " + target.x.ToString("0.0") + ")");
+            DebugTools.GodMode = false;
             EnemyEcho.ClearAll();
         }
 

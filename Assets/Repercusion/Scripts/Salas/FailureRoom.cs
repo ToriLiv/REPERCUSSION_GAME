@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -42,7 +42,7 @@ namespace Repercusion
         private float keyTakenAt;
         private readonly List<GameObject> roomRocks = new List<GameObject>();
 
-        private bool inside, entranceClosed, hasKey, left;
+        private bool inside, entranceClosed, hasKey, left, chasing;
         private float nextEcho;
         private Bounds area;
         private readonly List<EnemyEcho> echoes = new List<EnemyEcho>();
@@ -54,6 +54,22 @@ namespace Repercusion
         private Light2D keyLight;
         private float nextFlash;
         private static Sprite smooth;
+        private static Material unlit;
+
+        [Header("Broken key: two halves hidden in the furniture")]
+        [Tooltip("Touching the key breaks it; its two halves hide inside two pieces of furniture")]
+        public bool brokenKey = true;
+        [Tooltip("How far (m) from her the furniture with a half must be")]
+        public float halfMinDistance = 4f;
+        private bool keyBroken;
+        private int halvesFound;
+        private readonly List<Collider2D> halfSpots = new List<Collider2D>();
+        //--the visible half floating over each piece of furniture (same order as halfSpots)
+        private readonly List<GameObject> halfViews = new List<GameObject>();
+        private float nextGlint;
+        //--the bot asks for these to visit them
+        public Collider2D[] HalfSpots => halfSpots.ToArray();
+
 
         private void Start()
         {
@@ -69,6 +85,7 @@ namespace Repercusion
                 enabled = false;
                 return;
             }
+            PrepareTorches();
             PrepareKey();
             HideProps();
             if (Checkpoint.Room == 3 && EcoLight.Player != null && entryPoint != null)
@@ -109,21 +126,31 @@ namespace Repercusion
             if (!entranceClosed && entryPoint != null && Vector2.Distance(feet, entryPoint.position) > 1.5f)
                 CloseEntrance();
 
-            if (!hasKey)
+            //--before touching the key: it waits floating
+            if (!hasKey && !keyBroken)
             {
                 if (key != null)
                 {
                     AnimateKey();
-                    if (Vector2.Distance(feet, key.position) < keyRadius) StartCoroutine(TakeKey());
+                    if (Vector2.Distance(feet, key.position) < keyRadius)
+                    {
+                        if (brokenKey && BreakKey(feet)) return;
+                        StartCoroutine(TakeKey());
+                    }
                 }
                 return;
             }
+            //--key broken: she looks for the halves while the room already chases her
+            if (!hasKey) SearchHalves(j);
+            if (!chasing) return;
 
             //--echoes coming out of corners chasing her
             echoes.RemoveAll(e => e == null);
-            if (!left && Time.time > nextEcho && echoes.Count < maxEchoes)
+            //--fewer echoes while she searches the halves (3, slower); up to 5 once she runs to the exit
+            int cap = hasKey ? Mathf.Min(maxEchoes, 5) : 3;
+            if (!left && Time.time > nextEcho && echoes.Count < cap)
             {
-                nextEcho = Time.time + echoInterval;
+                nextEcho = Time.time + (hasKey ? echoInterval : echoInterval * 2.5f);
                 EnemyEcho e = EnemyEcho.Create(j, Corner(feet), transform, echoFront, echoBack, echoRight, echoLeft);
                 if (e != null) { e.speed = echoSpeed; e.damage = 15f; echoes.Add(e); }
             }
@@ -138,13 +165,13 @@ namespace Repercusion
             }
 
             //--first time she gets near the exit, the gate slams shut for a moment
-            if (!gateAlreadyClosed && Time.time - keyTakenAt > 5f && exit != null && Vector2.Distance(feet, exit.position) < 3f)
+            if (hasKey && !gateAlreadyClosed && Time.time - keyTakenAt > 5f && exit != null && Vector2.Distance(feet, exit.position) < 3f)
             {
                 gateAlreadyClosed = true;
                 StartCoroutine(ExitSlam());
             }
 
-            if (!left && exit != null && Vector2.Distance(feet, exit.position) < 1.3f)
+            if (hasKey && !left && exit != null && Vector2.Distance(feet, exit.position) < 1.3f)
             {
                 left = true;
                 foreach (EnemyEcho e in echoes) if (e != null) e.FadeOut();
@@ -163,12 +190,25 @@ namespace Repercusion
             hasKey = true;
             if (key != null) key.gameObject.SetActive(false);
             if (halo != null) Destroy(halo.gameObject);
+            halfSpots.Clear();
+            foreach (GameObject v in halfViews) if (v != null) Destroy(v);
+            halfViews.Clear();
             GameSounds.Play(GameSounds.Kind.Key);
             Goal("¡Huye a la salida!");
+            if (exitGate != null) exitGate.SetOpen(true);
+            //--with the broken key the chase already started: only the exit opens
+            if (chasing) { GameManager.Message("¡La llave está completa! Corre a la salida.", 2.5f); StartCoroutine(Wave()); yield break; }
             GameManager.Message("Tenías la llave… y aun así algo salió mal.", 2.5f);
+            yield return StartChase();
+        }
+
+        //--echoes from the corners, rubble and dim torches: starts when the key breaks (or is taken whole)
+        private IEnumerator StartChase()
+        {
+            if (chasing) yield break;
+            chasing = true;
             TopDownCamera.Kick(0.35f);
             BackgroundMusic.Chase();
-            if (exitGate != null) exitGate.SetOpen(true);
             //--it builds up in phases: first rubble, then echoes, then the gate
             keyTakenAt = Time.time;
             nextEcho = Time.time + 1.5f;   //--echoes come quickly: she can't just run out before they show up
@@ -177,7 +217,8 @@ namespace Repercusion
             maxEchoes = Mathf.Max(maxEchoes, 8);
             echoInterval = Mathf.Min(echoInterval, 1.3f);
             echoSpeed = Mathf.Max(echoSpeed, 3.2f);
-            StartCoroutine(Wave());
+            //--the burst from the corners comes when the key is complete (or taken whole), not while searching
+            if (hasKey) StartCoroutine(Wave());
 
             //--torches dim smoothly to half (no on/off strobe)
             float[] from = new float[roomLights.Length];
@@ -199,6 +240,171 @@ namespace Repercusion
             GameManager.Message("Tus fracasos vienen por ti.", 2.5f);
         }
 
+        //--the torches (the light parents) are solid and count as fire (see TorchSpots)
+        private void PrepareTorches()
+        {
+            foreach (Light2D l in roomLights)
+            {
+                if (l == null || l.transform.parent == null || (key != null && l.transform.IsChildOf(key))) continue;
+                TorchSpots.Register(l.transform.parent);
+            }
+        }
+
+        //--touching the key: it shatters and its two halves fly into two pieces of furniture
+        private bool BreakKey(Vector2 feet)
+        {
+            //--candidates: the hidden furniture of the room, away from the doors
+            List<Collider2D> options = new List<Collider2D>();
+            foreach (HiddenProp h in GetComponentsInChildren<HiddenProp>())
+            {
+                Collider2D c = h.GetComponent<Collider2D>();
+                if (c == null || !c.enabled) continue;
+                Vector2 p = c.bounds.center;
+                if (entryPoint != null && Vector2.Distance(p, entryPoint.position) < 2.5f) continue;
+                if (exit != null && Vector2.Distance(p, exit.position) < 2.5f) continue;
+                options.Add(c);
+            }
+            if (options.Count < 2) return false;   //--not enough furniture: the old whole key
+
+            //--first one: random, but not right next to her
+            List<Collider2D> far = options.FindAll(c => Vector2.Distance(c.bounds.center, feet) >= halfMinDistance);
+            if (far.Count == 0) far = options;
+            Collider2D first = far[Random.Range(0, far.Count)];
+            options.Remove(first);
+            //--second one: among the three farthest from the first, so she has to cross the room
+            options.Sort((a, b) => Vector2.Distance(b.bounds.center, first.bounds.center).CompareTo(Vector2.Distance(a.bounds.center, first.bounds.center)));
+            Collider2D second = options[Random.Range(0, Mathf.Min(3, options.Count))];
+            halfSpots.Add(first);
+            halfSpots.Add(second);
+
+            keyBroken = true;
+            if (halo != null) Destroy(halo.gameObject);
+            SpriteRenderer keySprite = key.GetComponentInChildren<SpriteRenderer>();
+            key.gameObject.SetActive(false);
+            GameSounds.Play(GameSounds.Kind.Collapse, 0.7f);
+            TopDownCamera.Kick(0.25f);
+            halfViews.Add(null); halfViews.Add(null);
+            StartCoroutine(FlyHalf(keySprite, 0, first));
+            StartCoroutine(FlyHalf(keySprite, 1, second));
+            GameManager.Message("La llave se rompió en dos…\nve por sus dos mitades.", 3.5f);
+            Goal("Busca las mitades de la llave (0/2)");
+            nextGlint = Time.time + 2f;
+            //--breaking it wakes the room: the chase starts now, while she searches
+            StartCoroutine(StartChase());
+            return true;
+        }
+
+        //--half of the key sprite flies from the key and stays floating over its furniture, visible
+        private IEnumerator FlyHalf(SpriteRenderer keySprite, int side, Collider2D spot)
+        {
+            Vector2 target = new Vector2(spot.bounds.center.x, spot.bounds.max.y + 0.4f);
+            if (keySprite == null || keySprite.sprite == null) yield break;
+            GameObject g = new GameObject("KeyHalf");
+            g.transform.SetParent(transform, true);
+            SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+            sr.sprite = HalfSprite(keySprite.sprite, side);
+            sr.sortingLayerID = keySprite.sortingLayerID;
+            sr.sortingOrder = 29000;
+            if (Unlit() != null) sr.sharedMaterial = Unlit();
+            Vector3 from = keyBase;
+            Vector3 to = new Vector3(target.x, target.y, 0f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f)
+            {
+                //--arc: it goes up and comes down on the furniture
+                Vector3 p = Vector3.Lerp(from, to, t) + new Vector3(0f, 1.6f * Mathf.Sin(t * Mathf.PI), 0f);
+                g.transform.position = p;
+                g.transform.rotation = Quaternion.Euler(0f, 0f, (side == 0 ? 1f : -1f) * 540f * t);
+                g.transform.localScale = Vector3.one * keySize * (1f - 0.3f * t);
+                yield return null;
+            }
+            //--if she already grabbed it mid-flight, nothing stays
+            int index = halfSpots.IndexOf(spot);
+            if (index < 0) { Destroy(g); yield break; }
+            halfViews[index] = g;
+            //--floats and pulses over the furniture until she touches it
+            Vector3 rest = to;
+            g.transform.rotation = Quaternion.identity;
+            while (g != null)
+            {
+                float k = Mathf.Sin(Time.time * 2.5f + side);
+                g.transform.position = rest + new Vector3(0f, 0.12f * k, 0f);
+                g.transform.localScale = Vector3.one * keySize * 0.7f * (1f + 0.08f * k);
+                yield return null;
+            }
+        }
+
+        //--left (0) or right (1) half of the key drawing
+        private static Sprite HalfSprite(Sprite s, int side)
+        {
+            Rect r = s.rect;
+            Rect half = new Rect(r.x + (side == 0 ? 0f : r.width / 2f), r.y, r.width / 2f, r.height);
+            return Sprite.Create(s.texture, half, new Vector2(0.5f, 0.5f), s.pixelsPerUnit);
+        }
+
+        //--while searching: the furniture with a half glints now and then; touching it gives the half
+        private void SearchHalves(EcoLight j)
+        {
+            if (Time.time > nextGlint && halfSpots.Count > 0)
+            {
+                nextGlint = Time.time + Random.Range(1.6f, 2.6f);
+                foreach (Collider2D c in halfSpots) StartCoroutine(Glint(c.bounds.center));
+            }
+            for (int i = halfSpots.Count - 1; i >= 0; i--)
+            {
+                if (!Touching(halfSpots[i], j)) continue;
+                Vector2 spot = halfSpots[i].bounds.center;
+                halfSpots.RemoveAt(i);
+                if (i < halfViews.Count) { if (halfViews[i] != null) Destroy(halfViews[i]); halfViews.RemoveAt(i); }
+                halvesFound++;
+                GameSounds.Play(GameSounds.Kind.Key, 0.6f);
+                for (int k = 0; k < 4; k++) StartCoroutine(Glint(spot));
+                if (halvesFound >= 2) { StartCoroutine(TakeKey()); return; }
+                Goal("Busca las mitades de la llave (" + halvesFound + "/2)");
+                GameManager.Message("Tienes una mitad. Falta la otra…", 2.5f);
+            }
+        }
+
+        //--she is touching this furniture (same check as HiddenProp)
+        private static bool Touching(Collider2D c, EcoLight j)
+        {
+            foreach (Collider2D own in j.GetComponentsInChildren<Collider2D>())
+            {
+                if (own.isTrigger) continue;
+                if (c.Distance(own).distance < 0.15f) return true;
+            }
+            return false;
+        }
+
+        //--a gold spark rising from a point (unlit: visible in the dark)
+        private IEnumerator Glint(Vector2 at)
+        {
+            GameObject g = new GameObject("KeyGlint");
+            g.transform.SetParent(transform, true);
+            Vector3 p = (Vector3)(at + Random.insideUnitCircle * 0.4f);
+            SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+            sr.sprite = Smooth();
+            if (Unlit() != null) sr.sharedMaterial = Unlit();
+            sr.sortingLayerID = floorLayer; sr.sortingOrder = 29000;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f)
+            {
+                if (g == null) yield break;
+                g.transform.position = p + new Vector3(0f, t * 0.6f, 0f);
+                float s = 0.22f * Mathf.Sin(t * Mathf.PI);
+                g.transform.localScale = new Vector3(s, s, 1f);
+                sr.color = new Color(1f, 0.85f, 0.4f, 1f - t);
+                yield return null;
+            }
+            Destroy(g);
+        }
+
+        private static Material Unlit()
+        {
+            if (unlit != null) return unlit;
+            Shader sh = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            if (sh != null) unlit = new Material(sh);
+            return unlit;
+        }
+
         //--everything solid inside the room turns invisible: it only shows up when she bumps into it
         private void HideProps()
         {
@@ -210,8 +416,20 @@ namespace Repercusion
                 if (key != null && c.transform.IsChildOf(key)) continue;
                 if (c.GetComponent<HiddenProp>() != null) continue;
                 if (c.GetComponent<SpriteRenderer>() == null && c.transform.childCount > 0) { SplitGroup(c); continue; }
+                SortByFoot(c);
                 c.gameObject.AddComponent<HiddenProp>().Hide();
             }
+        }
+
+        //--the prop sorts by height from the bottom of its collider: if Eco is behind it, it covers her (she never goes over it)
+        //--things standing on it (trophies on a shelf) use the same line, one step in front
+        private static void SortByFoot(Collider2D c)
+        {
+            Transform root = c.GetComponent<SpriteRenderer>() == null && c.transform.parent != null && c.transform.parent.GetComponent<SpriteRenderer>() != null ? c.transform.parent : c.transform;
+            float footY = c.bounds.min.y;
+            SpriteRenderer[] sprites = root.GetComponentsInChildren<SpriteRenderer>(true);
+            for (int i = 0; i < sprites.Length; i++)
+                HeightSorting.Add(sprites[i].gameObject, footY - sprites[i].transform.position.y, sprites[i].transform == root ? 0 : 1);
         }
 
         //--a group blocker (one wide collider, the furniture drawn as children) doesn't match the drawings,
@@ -231,6 +449,7 @@ namespace Repercusion
                     box.size = new Vector2(size.x * 0.85f, Mathf.Min(0.45f, size.y * 0.3f));
                     box.offset = new Vector2(sr.sprite.bounds.center.x, sr.sprite.bounds.min.y + box.size.y * 0.5f);
                 }
+                SortByFoot(box);
                 piece.gameObject.AddComponent<HiddenProp>().Hide();
             }
         }

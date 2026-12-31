@@ -1,6 +1,7 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.Serialization;
 using UnityEngine.SceneManagement;
 
@@ -19,8 +20,6 @@ namespace Repercusion
         [FormerlySerializedAs("perdidaPorSegundo")] public float lossPerSecond = 1.0f;
         [Tooltip("Sanity gained per second next to a lit flame")]
         [FormerlySerializedAs("recuperaEnFuego")] public float recoverInFire = 1f;
-        [Tooltip("Fire only refills up to this: a breather, not a cure")]
-        [Range(0f, 1f)] [FormerlySerializedAs("topeFuego")] public float fireCap = 0.5f;
         [Tooltip("Sanity lost per mistake")]
         [FormerlySerializedAs("castigoError")] public float mistakePenalty = 12f;
 
@@ -67,9 +66,6 @@ namespace Repercusion
         private float lastMistake = -10f;
         private float lastFlee = -10f;
         private bool blurHint;
-        private float fireTime;          //--seconds spent by the fire (goes down twice as fast away from it)
-        private bool fireWarned;
-        private const float fireRefuge = 8f;   //--seconds the fire protects before wearing out
 
         private void Awake() { area = GetComponent<BoxCollider2D>(); }
 
@@ -79,6 +75,10 @@ namespace Repercusion
             foreach (LightSource f in GetComponentsInChildren<LightSource>())
                 if (f.kind == LightSource.Kind.Brazier && f.GetComponent<BrazierHighlight>() == null)
                     f.gameObject.AddComponent<BrazierHighlight>();
+
+            //--every standing torch of the room (Torch_...) is solid and counts as fire
+            foreach (Light2D l in GetComponentsInChildren<Light2D>())   //--only lit ones
+                if (l.transform.parent != null && l.transform.parent.name.StartsWith("Torch")) TorchSpots.Register(l.transform.parent);
 
             //--echo sorts by height with torches, table and echoes
             if (EcoLight.Player != null)
@@ -133,17 +133,9 @@ namespace Repercusion
             //--next to a lit fire she slowly recovers instead (a place to breathe)
             FootMarker pz = player.GetComponent<FootMarker>();
             Vector2 playerFeet = pz != null ? pz.FeetPoint : (Vector2)player.transform.position;
-            //--the fire is a short break, not a home: after a while it stops healing and sanity drains slowly again
-            bool inFire = EnemyEcho.InFire(playerFeet);
-            fireTime = inFire ? fireTime + Time.deltaTime : Mathf.Max(0f, fireTime - Time.deltaTime * 2f);
-            bool fireWornOut = fireTime > fireRefuge;
-            if (inFire && !fireWornOut) { if (player.NormalizedLight < fireCap) player.Restore(recoverInFire * Time.deltaTime); }
-            else
-            {
-                if (EcoLight.Cause == "") EcoLight.Cause = "tiempo";
-                player.Drain(drain * (inFire ? 0.5f : 1f) * Time.deltaTime);
-                if (inFire && !fireWarned) { fireWarned = true; GameManager.Message("El fuego ya no basta… sigue adelante.", 3f); }
-            }
+            //--the fire does NOT heal: it only burns the echoes (see EnemyEcho). Sanity keeps draining everywhere
+            if (EcoLight.Cause == "") EcoLight.Cause = "tiempo";
+            player.Drain(drain * Time.deltaTime);
 
             float c = player.NormalizedLight;
             if (!spawnEchoes)
@@ -186,7 +178,7 @@ namespace Repercusion
             {
                 Vector2 p = new Vector2(Random.Range(b.min.x + 1.5f, b.max.x - 1.5f), Random.Range(b.min.y + 1.5f, b.max.y - 1.5f));
                 if (Vector2.Distance(p, j.transform.position) < minDistance) continue;
-                if (LightSource.HasLightAt(p)) continue;
+                if (EnemyEcho.InFire(p)) continue;   //--never born next to a fire
                 if (Physics2D.OverlapPoint(p) is Collider2D col && !col.isTrigger) continue;
                 pos = p; break;
             }
@@ -260,7 +252,7 @@ namespace Repercusion
                 case "derrumbe": return "Aléjate de las sombras que crecen en el suelo.";
                 case "muro": return "No mires atrás: cada paso hacia la sombra la hace más rápida.";
                 case "eco": return "Los ecos le temen al fuego: quédate junto a una llama.";
-                default: return "Junto al fuego recuperas cordura.";
+                default: return "Los ecos le temen al fuego: quédate junto a una llama.";
             }
         }
 

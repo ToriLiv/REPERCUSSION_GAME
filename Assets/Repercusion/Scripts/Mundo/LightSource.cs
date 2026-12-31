@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace Repercusion
@@ -57,7 +57,7 @@ namespace Repercusion
             else if (!warned && !InSanityRoom())
             {
                 warned = true;
-                GameManager.Message("El fuego recarga tu luz");
+                GameManager.Message("Los ecos le temen al fuego");
             }
         }
 
@@ -69,11 +69,6 @@ namespace Repercusion
             return a != null;
         }
 
-        private void OnTriggerStay2D(Collider2D other)
-        {
-            if (kind != Kind.Brazier) return;
-            EcoLight lamp = other.GetComponentInParent<EcoLight>();
-            if (lamp != null && !InSanityRoom()) lamp.Restore(rechargePerSecond * Time.deltaTime);
-        }
+        //--the brazier doesn't heal anymore: it only keeps the echoes away (EnemyEcho.Repels)
     }
 }

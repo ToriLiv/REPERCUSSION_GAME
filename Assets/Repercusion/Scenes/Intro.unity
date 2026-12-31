@@ -796,7 +796,7 @@ MonoBehaviour:
     imagen: {fileID: 0}
     espera: 2.5
     glitch: 0
-  - texto: "Estaba a un paso de lograr\nlo que nadie se hab\u00eda atrevido a so\u00f1ar."
+  - texto: "Quer\u00eda cambiar el mundo.\nEstaba a un paso de lograr\nlo que nadie se hab\u00eda atrevido a so\u00f1ar."
     imagen: {fileID: 0}
     espera: 2.5
     glitch: 0
@@ -808,7 +808,7 @@ MonoBehaviour:
     imagen: {fileID: 0}
     espera: 1.5
     glitch: 1
-  - texto: "Despert\u00f3 encerrada en el \u00fanico lugar\ndel que nadie puede huir: ella misma."
+  - texto: "Despert\u00f3 en un calabozo que no reconoce\u2026\no que conoce demasiado bien."
     imagen: {fileID: 0}
     espera: 3
     glitch: 0

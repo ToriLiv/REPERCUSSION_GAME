@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,7 +53,7 @@ namespace Repercusion
             c.sortingOrder = 300;
             CanvasScaler cs = root.AddComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1920, 1080);
+            cs.referenceResolution = GameSettings.UIReference;
             cs.matchWidthOrHeight = 0.5f;
 
             instance = root.AddComponent<QuoteScroll>();

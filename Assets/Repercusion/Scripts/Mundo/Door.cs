@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.Events;
 
@@ -53,6 +53,9 @@ namespace Repercusion
             }
             if (visual == null) visual = GetComponent<SpriteRenderer>();
             if (visual != null) closedColor = visual.color;
+            //--the bars sort by height: when Eco walks behind the gate, the bars cover her (she never goes over them)
+            if (visual != null && visual.GetComponent<HeightSorting>() == null)
+                HeightSorting.Add(visual.gameObject, -visual.bounds.extents.y);
             Apply(false);
         }
 

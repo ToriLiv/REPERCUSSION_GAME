@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -12,6 +12,9 @@ namespace Repercusion
         public static float Brightness { get => PlayerPrefs.GetFloat("opt_brightness", 0.5f); set { PlayerPrefs.SetFloat("opt_brightness", value); ApplyBrightness(); } }
 
         private static ColorAdjustments exposure;
+
+        //--reference size of the in-game UI: smaller than 1920x1080 = everything looks ~20% bigger
+        public static readonly Vector2 UIReference = new Vector2(1600f, 900f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Apply()

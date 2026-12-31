@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 namespace Repercusion
@@ -9,6 +9,8 @@ namespace Repercusion
         private SpriteRenderer[] sprites;
         private float[] alphas;
         private bool shown;
+        //--room 3 asks this to know if she already bumped into it
+        public bool Shown => shown;
 
         public void Hide()
         {

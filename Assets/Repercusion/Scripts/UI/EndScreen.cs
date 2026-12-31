@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -60,7 +60,7 @@ namespace Repercusion
             Frame(group.transform, new Color(0.35f, 0.22f, 0.12f, 0.45f));
             Illustration(group.transform, "end_victory", 300f);
             MakeText(group.transform, "Title", "Escapaste", 110, new Color(0.35f, 0.22f, 0.12f), 170, source);
-            MakeText(group.transform, "Subtitle", "Por primera vez, Eco no miró atrás.\nPero los ecos de lo que pudo haber sido aún la esperan.", 38, new Color(0.3f, 0.27f, 0.25f), 50, source);
+            MakeText(group.transform, "Subtitle", "Por primera vez, Eco no miró atrás.\nEl único lugar del que nadie puede huir era ella misma.\nPero los ecos de lo que pudo haber sido aún la esperan.", 34, new Color(0.3f, 0.27f, 0.25f), 50, source);
             int m = RunStats.Deaths;
             MakeText(group.transform, "Stats", "Tiempo  " + RunStats.FormattedTime() + "      Caídas  " + m, 32, new Color(0.42f, 0.32f, 0.22f), -40, source);
             MakeText(group.transform, "DemoEnd", "— Fin de la demo —", 30, new Color(0.5f, 0.45f, 0.4f), -110, source);

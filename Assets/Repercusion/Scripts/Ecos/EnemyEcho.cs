@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.Rendering.Universal;
@@ -40,7 +40,7 @@ namespace Repercusion
         private float phaseUntil;
         private Vector2 chargeDir;
         private Vector3 warnBase;
-        [Tooltip("Hits before it fades by itself (fire undoes it sooner)")]
+        [Tooltip("Hits before it fades by itself (fire undoes it sooner). 0 = never")]
         [FormerlySerializedAs("golpesMaximos")] public int maxHits = 1;
         private int hits;
         private float pauseUntil;
@@ -63,10 +63,17 @@ namespace Repercusion
         [Tooltip("Seconds the echo waits at the fire edge before fading")]
         [FormerlySerializedAs("paciencia")] public float patience = 3f;
 
-        //--brazier or lit torch
+        //--brazier or lit torch: where she recovers sanity
         public static bool InFire(Vector2 p)
         {
-            return LightSource.HasLightAt(p) || TorchOrderRoom.FlameNearby(p, 1.8f);
+            return LightSource.HasLightAt(p) || TorchOrderRoom.FlameNearby(p, 1.8f) || TorchSpots.Nearby(p, 1.6f);
+        }
+
+        //--where echoes can't go: same fires, but standing torches only right next to them
+        //--(the corridor of room 4 is narrow: a wide circle would make every echo vanish)
+        public static bool Repels(Vector2 p)
+        {
+            return LightSource.HasLightAt(p) || TorchOrderRoom.FlameNearby(p, 1.8f) || TorchSpots.Nearby(p, 1.2f);
         }
 
         public static EnemyEcho Create(EcoLight player, Vector2 position, Transform parent, Sprite[] f = null, Sprite[] b = null, Sprite[] r = null, Sprite[] l = null)
@@ -133,18 +140,24 @@ namespace Repercusion
         {
             BoxCollider2D room = transform.parent != null ? transform.parent.GetComponent<BoxCollider2D>() : null;
             if (room == null || !room.isTrigger) return false;
-            Vector3 p = j.transform.position;
+            //--her feet, not the middle of the sprite (near the top wall the sprite pokes out of the room)
+            FootMarker fm = j.GetComponent<FootMarker>();
+            Vector2 p = fm != null ? fm.FeetPoint : (Vector2)j.transform.position;
             Bounds b = room.bounds;
             return p.x < b.min.x || p.x > b.max.x || p.y < b.min.y || p.y > b.max.y;
         }
 
-        public void FadeOut()
+        public void FadeOut() { FadeOut(false); }
+
+        //--afterHit = it leaves right after hitting her: the rings come out red
+        public void FadeOut(bool afterHit)
         {
             if (dying) return;
             dying = true;
             deathT = 0f;
             if (baseScale == Vector3.zero) baseScale = transform.localScale;
-            EchoRipple.Spawn((Vector2)transform.position + feetOffset, sr);
+            //--after a hit the red ring already came out (EcoLight): no second ring
+            if (!afterHit) EchoRipple.Spawn((Vector2)transform.position + feetOffset, sr);
         }
 
         //--how it leaves: a short bad-signal flicker, then it fades growing a little (the same on any frame rate)
@@ -184,16 +197,15 @@ namespace Repercusion
             Vector2 toward = goal - feet;
             float dist = toward.magnitude;
 
-            if (dist <= attackDistance && !InFire(goal))
+            if (dist <= attackDistance && !Repels(goal))
             {
                 Attack(j, toward);
                 return;
             }
 
-            //--if she's next to the fire, it can't reach her
-            if (InFire(goal))
+            //--if she's next to the fire, it can't reach her: it waits and, if she stays, it fades
+            if (Repels(goal))
             {
-                //--if she stays by the fire, the echo fades out
                 waitingForFire = true;
                 waitTime += Time.deltaTime;
                 if (waitTime >= patience) FadeOut();
@@ -239,7 +251,8 @@ namespace Repercusion
                 else if (EchoNavGrid.Free(feet)) step = Vector3.zero;
                 //--if it is off the floor it may only move towards the floor (the route already points there)
             }
-            if (InFire((Vector2)(transform.position + step) + feetOffset)) return;   //--doesn't go into the light
+            //--doesn't go into the light (but if it was born inside, it can walk out)
+            if (Repels((Vector2)(transform.position + step) + feetOffset) && !Repels(feet)) return;
             transform.position += step;
         }
 
@@ -265,7 +278,7 @@ namespace Repercusion
                     return true;
                 case Phase.Charge:
                     Vector3 step = (Vector3)(chargeDir * chargeSpeed * Time.deltaTime);
-                    if (!EchoNavGrid.Free(feet + (Vector2)step) || InFire(feet + (Vector2)step) || Time.time > phaseUntil)
+                    if (!EchoNavGrid.Free(feet + (Vector2)step) || Repels(feet + (Vector2)step) || Time.time > phaseUntil)
                     { phase = Phase.Rest; phaseUntil = Time.time + cooldown; return true; }
                     transform.position += step;
                     return true;
@@ -305,7 +318,7 @@ namespace Repercusion
             if (push > 0f) { if (rb != null) rb.position = target; else j.transform.position = target; }
             //--it doesn't vanish after hitting: it backs off and comes again. only fire gets rid of it
             hits++;
-            if (hits >= maxHits) { FadeOut(); return; }
+            if (maxHits > 0 && hits >= maxHits) { FadeOut(true); return; }
             Vector2 back = -dir * 2f;
             if (EchoNavGrid.Free((Vector2)transform.position + feetOffset + back)) transform.position += (Vector3)back;
             pauseUntil = Time.time + 1.2f;

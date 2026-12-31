@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -45,7 +45,7 @@ namespace Repercusion
                 messageText.fontSizeMax = messageText.fontSize > 0 ? messageText.fontSize : 40f;
                 messageText.fontSizeMin = 20f;
             }
-            EchoRecorder.OnEchoesChanged += RefreshEchoes;
+            if (echoesPanel != null) echoesPanel.SetActive(false);   //--the old echo counter is no longer used
         }
 
         private void OnDisable()
@@ -54,11 +54,13 @@ namespace Repercusion
             GameManager.OnKeysChanged -= RefreshKeys;
             GameManager.OnMessage -= ShowMessage;
             GameManager.OnLongMessage -= ShowMessage;
-            EchoRecorder.OnEchoesChanged -= RefreshEchoes;
         }
 
         private void Start()
         {
+            //--the game UI a bit bigger (same reference as the screens made in code)
+            UnityEngine.UI.CanvasScaler scaler = GetComponentInParent<UnityEngine.UI.CanvasScaler>();
+            if (scaler != null) scaler.referenceResolution = GameSettings.UIReference;
             if (messageGroup != null) messageGroup.alpha = 0f;
             SoftenMessageBand();
 
@@ -120,12 +122,6 @@ namespace Repercusion
                 keyIcons[i].gameObject.SetActive(i < needed);
                 keyIcons[i].color = i < current ? keyOn : keyOff;
             }
-        }
-
-        private void RefreshEchoes(int current, int max, bool inRoom)
-        {
-            if (echoesPanel != null) echoesPanel.SetActive(inRoom && max > 0);
-            if (echoesText != null) echoesText.text = "ECOS  " + current + "/" + max;
         }
 
         public void ShowMessage(string text)
