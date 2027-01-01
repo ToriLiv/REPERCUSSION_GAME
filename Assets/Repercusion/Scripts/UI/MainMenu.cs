@@ -18,6 +18,12 @@ namespace Repercusion
         private void Start()
         {
             Time.timeScale = 1f;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            //--in the browser a game can't close itself (Application.Quit does nothing and the game looks frozen):
+            //--the "Salir" option is hidden in the web version; in Windows it stays
+            GameObject quit = GameObject.Find("Option_Quit");
+            if (quit != null) quit.SetActive(false);
+#endif
             UpdateInstructions();
             ShowButtons();
         }
