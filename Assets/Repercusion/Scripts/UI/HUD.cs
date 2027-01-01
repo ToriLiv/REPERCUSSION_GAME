@@ -87,34 +87,38 @@ namespace Repercusion
             }
             if (lightIcon != null) lightIcon.color = Color.Lerp(new Color(1f, 1f, 1f, 0.35f), Color.white, shownLight * 1.5f);
 
+            NextPending();
             //--message: shows up and fades
             if (messageGroup != null)
             {
                 //--no messages on top of the game over or ending screens
-                bool covered = GameOverScreen.Visible || EndScreen.Visible;
+                bool waiting = InstructionCard.IsOpen || QuoteScroll.Visible;   //--one band at a time: a card or a quote goes first
+                bool covered = GameOverScreen.Visible || EndScreen.Visible || waiting;
+                //--while a card or a quote is on screen the message waits (its time doesn't run out behind the card)
+                if (waiting && messageEnd > Time.unscaledTime) { messageEnd += Time.unscaledDeltaTime; shownAt += Time.unscaledDeltaTime; }   //--its reading time only counts while it is visible
                 float goal = !covered && Time.unscaledTime < messageEnd ? 1f : 0f;
                 messageGroup.alpha = Mathf.MoveTowards(messageGroup.alpha, goal, Time.unscaledDeltaTime * 4f);
             }
         }
 
-        //--no hard box or lines: a dark band that fades out to the sides, and white letters with a thin outline
+        //--the messages look like the quotes of the game: a dark band fading to the sides with two thin gold lines,
+        //--and warm letters (same band as QuoteScroll; it stays at the top, the quotes go at the bottom)
         private void SoftenMessageBand()
         {
             if (messageGroup == null) return;
             UnityEngine.UI.Image bg = messageGroup.GetComponent<UnityEngine.UI.Image>();
             if (bg != null)
             {
-                bg.sprite = SoftBand();
+                bg.sprite = QuoteScroll.Scroll();
                 bg.type = UnityEngine.UI.Image.Type.Simple;
-                bg.color = new Color(0f, 0f, 0f, 0.75f);
+                bg.color = Color.white;
             }
             foreach (Transform child in messageGroup.transform)
                 if (messageText == null || child != messageText.transform) child.gameObject.SetActive(false);
             if (messageText != null)
             {
-                messageText.color = Color.white;
-                messageText.outlineWidth = 0.18f;
-                messageText.outlineColor = new Color32(0, 0, 0, 255);
+                messageText.color = new Color(1f, 0.9f, 0.74f);
+                messageText.outlineWidth = 0f;
             }
         }
 
@@ -163,8 +167,42 @@ namespace Repercusion
         private RectTransform messageRT;
         private float messageBaseHeight;
 
+        //--messages wait their turn: a new one never replaces one that is still being read
+        private readonly System.Collections.Generic.Queue<(string text, float duration)> pending = new System.Collections.Generic.Queue<(string, float)>();
+        private string showing;
+        private float shownAt;
+        private const float MIN_READ = 1.6f;   //--seconds a message stays before the next one can take its place
+
         public void ShowMessage(string text, float duration)
         {
+            if (string.IsNullOrEmpty(text)) return;
+            //--the same text again (already showing or waiting): ignored
+            if (text == showing && Time.unscaledTime < messageEnd) return;
+            foreach (var p in pending) if (p.text == text) return;
+            bool busy = Time.unscaledTime < messageEnd && Time.unscaledTime - shownAt < MIN_READ;
+            if (busy)
+            {
+                if (pending.Count >= 2) pending.Dequeue();   //--never a long line of old messages: the oldest goes
+                pending.Enqueue((text, duration));
+                return;
+            }
+            Display(text, duration);
+        }
+
+        //--a waiting message takes its turn when the current one has been read
+        private void NextPending()
+        {
+            if (pending.Count == 0) return;
+            bool free = Time.unscaledTime >= messageEnd || Time.unscaledTime - shownAt >= MIN_READ;
+            if (!free || InstructionCard.IsOpen || QuoteScroll.Visible) return;
+            var next = pending.Dequeue();
+            Display(next.text, next.duration);
+        }
+
+        private void Display(string text, float duration)
+        {
+            showing = text;
+            shownAt = Time.unscaledTime;
             //--band grows down if the text has many lines
             if (messageGroup != null)
             {

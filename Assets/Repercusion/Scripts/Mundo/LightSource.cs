@@ -56,8 +56,7 @@ namespace Repercusion
             }
             else if (!warned && !InSanityRoom())
             {
-                warned = true;
-                GameManager.Message("Los ecos le temen al fuego");
+                warned = true;   //--the rule is on the room cards: no message here (less on screen)
             }
         }
 

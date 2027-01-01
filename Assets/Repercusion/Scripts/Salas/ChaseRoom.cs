@@ -85,7 +85,12 @@ namespace Repercusion
             inside = true;
             j.Fill();
             if (entryPoint != null) Checkpoint.Save(4, entryPoint.position);
-            RoomTitle.Show("IV", "La aceptación");   //--chapter banner, like the other rooms
+            //--first the rules (the game waits until she closes the card), then the chapter banner
+            InstructionCard.ShowChapter("room4", "IV", "La aceptación",
+                "Corre por el pasillo hasta la puerta del fondo.",
+                "Los ecos le temen al fuego.",
+                "No mires atrás.");
+            //--the old chapter banner is no longer used: the card carries the chapter
 
             SpriteRenderer sr = j.GetComponentInChildren<SpriteRenderer>();
             if (sr != null) { layer = sr.sortingLayerID; floorOrder = sr.sortingOrder - 2; }
@@ -109,9 +114,11 @@ namespace Repercusion
         private IEnumerator Messages()
         {
             yield return new WaitForSeconds(RoomTitle.Duration * 0.7f);
-            GameManager.Message("¡Corre! Todo lo que fuiste viene detrás de ti.", 3f);
+            //--the entry card already says it: no message on top
             yield break;
         }
+
+        private int quotesSaid;   //--story quotes already shown in this run of the corridor
 
         private void Update()
         {
@@ -132,9 +139,13 @@ namespace Repercusion
             {
                 wallSpeed += lookBackPenalty;
                 TopDownCamera.Shake = 0.08f;
-                if (!lookHint) { lookHint = true; GameManager.Message("No mires atrás.", 2f); }
+                if (!lookHint) { lookHint = true; }   //--"No mires atrás" is on the entry card
             }
             else TopDownCamera.Shake = finalStretch ? 0.05f : 0.035f;
+
+            //--story quotes along the corridor (acceptance), one at a third and one at two thirds
+            if (quotesSaid == 0 && progress > 0.3f) { quotesSaid = 1; QuoteScroll.Show("<i>No puedes cambiar lo que fuiste.</i>", 3.5f); }
+            if (quotesSaid == 1 && progress > 0.6f) { quotesSaid = 2; QuoteScroll.Show("<i>Pero puedes dejar de huir de ello.</i>", 3.5f); }
 
             //--last stretch: everything speeds up, the exit light grows
             if (!finalStretch && progress > 0.8f)

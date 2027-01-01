@@ -109,7 +109,7 @@ namespace Repercusion
             {
                 warned = true;
                 ShowTitle();
-                if (string.IsNullOrEmpty(roomInstruction)) Invoke(nameof(ShowInstruction), RoomTitle.Duration);
+                //--the instructions are on the entry card now (ShowCard), no extra message
                 if (GetComponent<TorchOrderRoom>() != null) StartCoroutine(ShowFire());
             }
         }
@@ -185,11 +185,7 @@ namespace Repercusion
             firstEchoSpawned = true;
             TorchOrderRoom.CloseViews();
             EnemyEcho.Create(j, pos, transform, echoFront, echoBack, echoRight, echoLeft);
-            if (fireHint && Time.time - lastFlee > 8f && !QuoteScroll.Visible && Time.time - lastMistake > 3f)
-            {
-                lastFlee = Time.time;
-                GameManager.Message("¡Escóndete junto a una llama encendida!", 2f);
-            }
+            //--only the first echo gets the "hide by the fire" hint (HintFire below); repeating it every echo was too much
             if (!fireHint)
             {
                 fireHint = true;
@@ -212,7 +208,7 @@ namespace Repercusion
             yield return new WaitForSeconds(6.5f);
             while (QuoteScroll.Visible) yield return null;
             if (Active != this || player == null) yield break;   //--she already left the room
-            GameManager.Message("Los ecos le temen al fuego.\nSi te persiguen, quédate junto a una llama encendida.", 5f);
+            //--the fire rule is on the room card now: no message here (less on screen)
         }
 
         private void HintFire()
@@ -256,13 +252,36 @@ namespace Repercusion
             }
         }
 
-        //--chapter card for this room
-        private void ShowTitle()
+        //--entering a room: first its instruction card (the game waits), then the chapter title
+        private void ShowTitle() { StartCoroutine(CardThenTitle()); }
+
+        private System.Collections.IEnumerator CardThenTitle()
         {
-            if (GetComponent<TorchOrderRoom>() != null) RoomTitle.Show("I", "La ambición");
-            else if (GetComponent<InsecurityRoom>() != null) RoomTitle.Show("II", "La inseguridad");
-            else if (GetComponent<FailureRoom>() != null) RoomTitle.Show("III", "El fracaso");
-            else if (GetComponent<ChaseRoom>() != null) RoomTitle.Show("IV", "La aceptación");
+            //--the card carries the chapter ("CAPÍTULO II"); the old chapter banner is no longer used
+            if (GetComponent<ChaseRoom>() != null) yield break;   //--room 4 shows its own card (ChaseRoom)
+            ShowCard();
+            yield break;
+        }
+
+        //--the rules of each room, clear and in the voice of the game (room 4 shows its own in ChaseRoom)
+        private bool ShowCard()
+        {
+            if (GetComponent<TorchOrderRoom>() != null)
+                return InstructionCard.ShowChapter("room1", "I", "La ambición",
+                    "Mira el pizarrón: cada número es uno de tus logros.",
+                    "Cada logro tiene el color de una alfombra: písalas en orden, del 1 al 4.",
+                    "Los ecos te persiguen… pero le temen al fuego.");
+            if (GetComponent<InsecurityRoom>() != null)
+                return InstructionCard.ShowChapter("room2", "II", "La inseguridad",
+                    "Atrapa 3 recuerdos: huyen, pero se cansan.",
+                    "Evita los reflectores y los vigías, o tus recuerdos se esconden.",
+                    "Junto al fuego nadie puede verte.");
+            if (GetComponent<FailureRoom>() != null)
+                return InstructionCard.ShowChapter("room3", "III", "El fracaso",
+                    "Toma la llave para abrir la salida.",
+                    "Los muebles están ocultos hasta que chocas con ellos.",
+                    "Los ecos le temen al fuego.");
+            return false;
         }
 
         private void ShowInstruction() { if (Active == this) GameManager.Message(startInstruction, 6f); }

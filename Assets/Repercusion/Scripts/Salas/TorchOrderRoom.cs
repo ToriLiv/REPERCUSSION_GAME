@@ -236,7 +236,7 @@ namespace Repercusion
             band.transform.SetParent(boardView.transform, false);
             RectTransform rb = band.GetComponent<RectTransform>();
             rb.anchorMin = rb.anchorMax = new Vector2(0.5f, 0.14f);
-            rb.sizeDelta = new Vector2(1500f, 210f);
+            rb.sizeDelta = new Vector2(900f, 90f);
             UnityEngine.UI.Image bandImage = band.AddComponent<UnityEngine.UI.Image>();
             bandImage.sprite = HUD.SoftBand();
             bandImage.color = new Color(0.08f, 0.07f, 0.06f, 0.9f);
@@ -249,7 +249,8 @@ namespace Repercusion
             rt.sizeDelta = new Vector2(1600f, 200f);
             TextMeshProUGUI tx = t.AddComponent<TextMeshProUGUI>();
             if (reference != null) tx.font = reference.font;
-            tx.text = boardText + "\n<size=60%><alpha=#DD>Camina para seguir</size>";
+            //--the rules are on the room card; here only how to leave the board view
+            tx.text = "<size=60%><alpha=#DD>Camina para seguir</size>";
             tx.fontSize = 46f;
             tx.alignment = TextAlignmentOptions.Center;
             //--pure white with a dark outline so it reads clearly over the board
@@ -337,23 +338,31 @@ namespace Repercusion
         private void UpdateGoal()
         {
             if (goal == null) return;
-            goal.text = solved
-                ? "Tu ambición arde completa"
-                : "Logros   " + next + "/" + order.Length;
+            goal.text = GoalText();
+        }
+
+        //--this room's text for the objective label
+        private string GoalText()
+        {
+            return solved ? "Tu ambición arde completa" : "Logros   " + next + "/" + order.Length;
         }
 
         private void Update()
         {
             EcoLight j = EcoLight.Player;
             if (j == null) return;
-            //--the "Logros" counter belongs to this room: it only shows while she is inside it
+            //--the "Logros" counter belongs to this room: it only shows while she is inside it.
+            //--the same label is reused by the other rooms ("Toma la llave"...): once another room
+            //--writes its own text, the label is theirs and stays visible
             if (goal != null)
             {
                 BoxCollider2D area = GetComponent<BoxCollider2D>();
                 FootMarker fm = j.GetComponent<FootMarker>();
                 Vector2 at = fm != null ? fm.FeetPoint : (Vector2)j.transform.position;
                 bool insideRoom = area == null || area.bounds.Contains(new Vector3(at.x, at.y, area.bounds.center.z));
-                if (goal.gameObject.activeSelf != insideRoom) goal.gameObject.SetActive(insideRoom);
+                bool isMine = goal.text == GoalText();
+                bool show = insideRoom || !isMine;
+                if (goal.enabled != show) goal.enabled = show;   //--only the text component: the object stays active so other rooms can still find it
             }
             if (solved) { if (boardView != null) CloseBoard(); if (promptE != null) promptE.gameObject.SetActive(false); return; }
             FootMarker p = j.GetComponent<FootMarker>();
@@ -378,8 +387,7 @@ namespace Repercusion
             }
             else if (sawBig && front && !wasFacing && Time.time > nextReminder)
             {
-                nextReminder = Time.time + 8f;   //--after that, only a small message
-                GameManager.Message(boardText, 4f);
+                nextReminder = Time.time + 8f;   //--the rules are on the room card: no repeated message here
             }
             wasFacing = front;
             //--at the board the arrows are done
@@ -389,8 +397,7 @@ namespace Repercusion
             if (!sawBoard && nearBoard)
             {
                 sawBoard = true;
-                if (arrows != null) arrows.SetActive(false);
-                GameManager.Message(boardText, 5f);
+                if (arrows != null) arrows.SetActive(false);   //--the rules are on the room card: no message
             }
 
             TorchTile current = null;

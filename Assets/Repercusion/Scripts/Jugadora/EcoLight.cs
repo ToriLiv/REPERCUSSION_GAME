@@ -50,6 +50,7 @@ namespace Repercusion
         //--last thing that hurt her, shown as a hint on the game over screen
         public static string Cause = "";
 
+        //--reduces the light, and if it reaches 0 she dies or loses sanity
         public void Drain(float amount)
         {
             if (amount <= 0f || fadingOut || DebugTools.GodMode) return;
@@ -58,6 +59,7 @@ namespace Repercusion
             if (lightLevel <= 0f) TurnOff();
         }
 
+        //---reduces the light, echo hurts her
         public void DrainWithHit(float amount, bool feedback = true)
         {
             if (Time.time < invulnerableUntil) return;

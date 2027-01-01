@@ -69,6 +69,8 @@ namespace Repercusion
         private float nextGlint;
         //--the bot asks for these to visit them
         public Collider2D[] HalfSpots => halfSpots.ToArray();
+        //--the echo that ran off with the second half (null once it burned)
+        public KeyThiefEcho Thief { get; private set; }
 
 
         private void Start()
@@ -113,7 +115,7 @@ namespace Repercusion
         private IEnumerator Instructions()
         {
             yield return new WaitForSeconds(RoomTitle.Duration);
-            if (!hasKey) GameManager.Message("Aquí todo parece fácil.", 3f);
+            //--the rules of the room are on its entry card: no extra message here
             yield break;
         }
 
@@ -142,6 +144,8 @@ namespace Repercusion
             }
             //--key broken: she looks for the halves while the room already chases her
             if (!hasKey) SearchHalves(j);
+            UpdateFireHint(feet);
+            FreeIfStuck(j, feet);
             if (!chasing) return;
 
             //--echoes coming out of corners chasing her
@@ -193,6 +197,7 @@ namespace Repercusion
             halfSpots.Clear();
             foreach (GameObject v in halfViews) if (v != null) Destroy(v);
             halfViews.Clear();
+            if (Thief != null) { Destroy(Thief.gameObject); Thief = null; }
             GameSounds.Play(GameSounds.Kind.Key);
             Goal("¡Huye a la salida!");
             if (exitGate != null) exitGate.SetOpen(true);
@@ -266,16 +271,20 @@ namespace Repercusion
             }
             if (options.Count < 2) return false;   //--not enough furniture: the old whole key
 
-            //--first one: random, but not right next to her
-            List<Collider2D> far = options.FindAll(c => Vector2.Distance(c.bounds.center, feet) >= halfMinDistance);
+            //--first one (the half hidden in furniture): random, but not right next to her, and away from the torches,
+            //--so finding it and burning the thief are two separate trips (not both at the same spot)
+            List<Collider2D> far = options.FindAll(c => Vector2.Distance(c.bounds.center, feet) >= halfMinDistance && !TorchSpots.Nearby(c.bounds.center, 4f));
+            if (far.Count == 0) far = options.FindAll(c => Vector2.Distance(c.bounds.center, feet) >= halfMinDistance);
             if (far.Count == 0) far = options;
-            Collider2D first = far[Random.Range(0, far.Count)];
+            //--toward the middle of the room (the torches are on the walls): random among the 3 most central
+            far.Sort((a, b) => Vector2.Distance(a.bounds.center, area.center).CompareTo(Vector2.Distance(b.bounds.center, area.center)));
+            Collider2D first = far[Random.Range(0, Mathf.Min(3, far.Count))];
             options.Remove(first);
             //--second one: among the three farthest from the first, so she has to cross the room
             options.Sort((a, b) => Vector2.Distance(b.bounds.center, first.bounds.center).CompareTo(Vector2.Distance(a.bounds.center, first.bounds.center)));
             Collider2D second = options[Random.Range(0, Mathf.Min(3, options.Count))];
+            //--first half: hidden in a piece of furniture. second half: an echo steals it (see KeyThiefEcho)
             halfSpots.Add(first);
-            halfSpots.Add(second);
 
             keyBroken = true;
             if (halo != null) Destroy(halo.gameObject);
@@ -283,11 +292,14 @@ namespace Repercusion
             key.gameObject.SetActive(false);
             GameSounds.Play(GameSounds.Kind.Collapse, 0.7f);
             TopDownCamera.Kick(0.25f);
-            halfViews.Add(null); halfViews.Add(null);
+            Shatter(keySprite);
+            halfViews.Add(null);
             StartCoroutine(FlyHalf(keySprite, 0, first));
-            StartCoroutine(FlyHalf(keySprite, 1, second));
-            GameManager.Message("La llave se rompió en dos…\nve por sus dos mitades.", 3.5f);
-            Goal("Busca las mitades de la llave (0/2)");
+            SpawnThief(keySprite, second.bounds.center);
+            GameManager.Message("La llave se rompió en dos…", 2.5f);
+            //--the new rule of the room, on a card, once she has SEEN the key break and the halves fly
+            StartCoroutine(KeyCardAfterBreak());
+            Goal("Mitades de la llave (0/2) · lleva al eco al fuego");
             nextGlint = Time.time + 2f;
             //--breaking it wakes the room: the chase starts now, while she searches
             StartCoroutine(StartChase());
@@ -295,7 +307,7 @@ namespace Repercusion
         }
 
         //--half of the key sprite flies from the key and stays floating over its furniture, visible
-        private IEnumerator FlyHalf(SpriteRenderer keySprite, int side, Collider2D spot)
+        private IEnumerator FlyHalf(SpriteRenderer keySprite, int side, Collider2D spot, Vector2? start = null)
         {
             Vector2 target = new Vector2(spot.bounds.center.x, spot.bounds.max.y + 0.4f);
             if (keySprite == null || keySprite.sprite == null) yield break;
@@ -306,7 +318,7 @@ namespace Repercusion
             sr.sortingLayerID = keySprite.sortingLayerID;
             sr.sortingOrder = 29000;
             if (Unlit() != null) sr.sharedMaterial = Unlit();
-            Vector3 from = keyBase;
+            Vector3 from = start.HasValue ? (Vector3)start.Value : keyBase;   //--from the key, or from where the thief burned
             Vector3 to = new Vector3(target.x, target.y, 0f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f)
             {
@@ -333,12 +345,196 @@ namespace Repercusion
             }
         }
 
-        //--left (0) or right (1) half of the key drawing
+        private IEnumerator KeyCardAfterBreak()
+        {
+            yield return new WaitForSeconds(1.3f);   //--the shatter and the flying halves take about a second
+            InstructionCard.Show("room3-key", "La llave se rompió",
+                "Una mitad está en un mueble: tócalos.",
+                "La otra la tiene un eco: ve a la antorcha que brilla y el fuego lo destruirá.",
+                "Los demás ecos sí te persiguen.");
+            while (InstructionCard.IsOpen) yield return null;
+            //--why it happens, in the voice of the story (after the card, so they don't overlap)
+            QuoteScroll.Show("<i>El fracaso siempre se lleva lo que más te costó.</i>", 3.5f);
+        }
+
+        //--the thief echo appears where the second piece of furniture was, with the half over its head
+        private void SpawnThief(SpriteRenderer keySprite, Vector2 at)
+        {
+            if (keySprite == null || keySprite.sprite == null || EcoLight.Player == null) return;
+            //--never born next to a fire: move it toward the middle of the room
+            for (int i = 0; i < 10 && EnemyEcho.InFire(at); i++) at = Vector2.MoveTowards(at, area.center, 0.6f);
+            Thief = KeyThiefEcho.Create(EcoLight.Player, at, transform, area, echoFront, echoBack, echoRight, echoLeft,
+                                        HalfSprite(keySprite.sprite, 1), keySize * 0.7f, DropHalf);
+            //--the half isn't over its head yet: it flies there from the key first
+            Thief.SetHalfVisible(false);
+            StartCoroutine(FlyIntoThief(keySprite, Thief));
+        }
+
+        //--while the thief is alive: the torch closest to her burns brighter and breathes,
+        //--so she remembers where to take it (no ring on the floor: the flame itself calls her)
+        private Light2D hintLight;
+        private BrazierFlicker hintFlicker;   //--if the torch flickers, its base brightness is what gets raised
+        private float hintBase;
+        private void UpdateFireHint(Vector2 feet)
+        {
+            bool show = Thief != null && !hasKey;
+            Light2D nearest = null;
+            if (show)
+            {
+                float best = float.MaxValue;
+                foreach (Light2D l in roomLights)
+                {
+                    if (l == null || l.transform.parent == null || (key != null && l.transform.IsChildOf(key))) continue;
+                    float d = Vector2.Distance(l.transform.parent.position, feet);
+                    if (d < best) { best = d; nearest = l; }
+                }
+            }
+            //--the highlighted torch changed (or the hint ended): the old one goes back to normal
+            if (hintLight != null && hintLight != nearest) { SetBrightness(hintBase); hintLight = null; hintFlicker = null; }
+            if (nearest == null) return;
+            if (hintLight == null)
+            {
+                hintLight = nearest;
+                hintFlicker = null;
+                foreach (BrazierFlicker f in nearest.transform.parent.GetComponentsInChildren<BrazierFlicker>())
+                    if (f.lamp == nearest) hintFlicker = f;
+                hintBase = hintFlicker != null ? hintFlicker.baseIntensity : nearest.intensity;
+            }
+            SetBrightness(hintBase * (1.6f + 0.6f * Mathf.Sin(Time.time * 4f)));
+        }
+
+        private void SetBrightness(float value)
+        {
+            if (hintFlicker != null) hintFlicker.baseIntensity = value;
+            else if (hintLight != null) hintLight.intensity = value;
+        }
+
+        //--the moment the key breaks: a gold flash ring and a burst of sparks where it was
+        private void Shatter(SpriteRenderer keySprite)
+        {
+            EchoRipple.Spawn(keyBase, keySprite, new Color(1f, 0.85f, 0.4f, 0.9f));
+            for (int k = 0; k < 10; k++) StartCoroutine(Glint((Vector2)keyBase + Random.insideUnitCircle * 0.6f));
+        }
+
+        //--the second half flies from the key to the thief (it follows it while flying), then sits over its head
+        private IEnumerator FlyIntoThief(SpriteRenderer keySprite, KeyThiefEcho thief)
+        {
+            GameObject g = new GameObject("KeyHalfToThief");
+            g.transform.SetParent(transform, true);
+            SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+            sr.sprite = HalfSprite(keySprite.sprite, 1);
+            sr.sortingLayerID = keySprite.sortingLayerID;
+            sr.sortingOrder = 29000;
+            if (Unlit() != null) sr.sharedMaterial = Unlit();
+            Vector3 from = keyBase;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f)
+            {
+                if (thief == null) break;   //--burned before the half arrived (only in tests)
+                Vector3 to = thief.transform.position + new Vector3(0f, 1.6f * thief.transform.localScale.y, 0f);
+                g.transform.position = Vector3.Lerp(from, to, t) + new Vector3(0f, 1.6f * Mathf.Sin(t * Mathf.PI), 0f);
+                g.transform.rotation = Quaternion.Euler(0f, 0f, -540f * t);
+                g.transform.localScale = Vector3.one * keySize * (1f - 0.3f * t);
+                yield return null;
+            }
+            Destroy(g);
+            if (thief != null) thief.SetHalfVisible(true);
+        }
+
+        //--the fire burned the thief: its half flies straight back to her (no need to go and pick it up)
+        private void DropHalf(Vector2 at)
+        {
+            Thief = null;
+            if (hasKey) return;
+            for (int k = 0; k < 4; k++) StartCoroutine(Glint(at));
+            QuoteScroll.Show("<i>Lo que el fracaso te quitó, se recupera enfrentándolo.</i>", 3.5f);
+            StartCoroutine(HalfBackToHer(at));
+        }
+
+        private IEnumerator HalfBackToHer(Vector2 from)
+        {
+            SpriteRenderer keySprite = key != null ? key.GetComponentInChildren<SpriteRenderer>(true) : null;
+            if (keySprite != null && keySprite.sprite != null && EcoLight.Player != null)
+            {
+                GameObject g = new GameObject("KeyHalfBack");
+                g.transform.SetParent(transform, true);
+                SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+                sr.sprite = HalfSprite(keySprite.sprite, 1);
+                sr.sortingLayerID = keySprite.sortingLayerID;
+                sr.sortingOrder = 29000;
+                if (Unlit() != null) sr.sharedMaterial = Unlit();
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f)
+                {
+                    if (EcoLight.Player == null) break;
+                    Vector3 to = EcoLight.Player.transform.position + Vector3.up * 1.2f;   //--it follows her while flying
+                    g.transform.position = Vector3.Lerp(from, to, t) + new Vector3(0f, 1.2f * Mathf.Sin(t * Mathf.PI), 0f);
+                    g.transform.rotation = Quaternion.Euler(0f, 0f, 540f * t);
+                    g.transform.localScale = Vector3.one * keySize * 0.7f;
+                    yield return null;
+                }
+                Destroy(g);
+            }
+            if (hasKey) yield break;
+            halvesFound++;
+            GameSounds.Play(GameSounds.Kind.Key, 0.6f);
+            if (EcoLight.Player != null) for (int k = 0; k < 4; k++) StartCoroutine(Glint(EcoLight.Player.transform.position));
+            if (halvesFound >= 2) { StartCoroutine(TakeKey()); yield break; }
+            Goal("Mitades de la llave (" + halvesFound + "/2) · busca la otra en los muebles");
+            GameManager.Message("¡El fuego destruyó al eco! Recuperaste una mitad.\nLa otra está en un mueble: tócalos.", 3.5f);
+        }
+
+        //--left (0) or right (1) half of the key, cut along a jagged (sawtooth) line so it looks snapped.
+        //--the key texture may not be readable, so the pixels are copied through the GPU first
+        private static readonly Sprite[] jaggedHalves = new Sprite[2];
         private static Sprite HalfSprite(Sprite s, int side)
         {
+            if (jaggedHalves[side] != null) return jaggedHalves[side];
             Rect r = s.rect;
-            Rect half = new Rect(r.x + (side == 0 ? 0f : r.width / 2f), r.y, r.width / 2f, r.height);
-            return Sprite.Create(s.texture, half, new Vector2(0.5f, 0.5f), s.pixelsPerUnit);
+            int w = (int)r.width, h = (int)r.height;
+            Color[] px = ReadPixels(s, w, h);
+            if (px == null)
+            {
+                //--couldn't copy: plain straight cut, like before
+                Rect half = new Rect(r.x + (side == 0 ? 0f : r.width / 2f), r.y, r.width / 2f, r.height);
+                return jaggedHalves[side] = Sprite.Create(s.texture, half, new Vector2(0.5f, 0.5f), s.pixelsPerUnit);
+            }
+            //--the cut line: the middle column, shifted left and right in a zigzag (teeth about 1/6 of the height)
+            float tooth = Mathf.Max(2f, h / 6f), amplitude = Mathf.Max(2f, w * 0.08f);
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.filterMode = s.texture.filterMode;
+            for (int y = 0; y < h; y++)
+            {
+                float phase = Mathf.PingPong(y / tooth, 1f) * 2f - 1f;   //--goes -1..1..-1 along the height
+                float cut = w / 2f + phase * amplitude;
+                for (int x = 0; x < w; x++)
+                {
+                    bool mine = side == 0 ? x < cut : x >= cut;
+                    if (!mine) px[y * w + x] = Color.clear;
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply();
+            return jaggedHalves[side] = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), s.pixelsPerUnit);
+        }
+
+        //--copies the pixels of a sprite (works even if its texture isn't marked readable)
+        private static Color[] ReadPixels(Sprite s, int w, int h)
+        {
+            try
+            {
+                RenderTexture rt = RenderTexture.GetTemporary(s.texture.width, s.texture.height, 0, RenderTextureFormat.ARGB32);
+                Graphics.Blit(s.texture, rt);
+                RenderTexture previous = RenderTexture.active;
+                RenderTexture.active = rt;
+                Texture2D copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                copy.ReadPixels(new Rect(s.rect.x, s.rect.y, w, h), 0, 0);   //--both count from the bottom-left corner
+                copy.Apply();
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(rt);
+                Color[] px = copy.GetPixels();
+                Destroy(copy);
+                return px;
+            }
+            catch { return null; }
         }
 
         //--while searching: the furniture with a half glints now and then; touching it gives the half
@@ -359,8 +555,10 @@ namespace Repercusion
                 GameSounds.Play(GameSounds.Kind.Key, 0.6f);
                 for (int k = 0; k < 4; k++) StartCoroutine(Glint(spot));
                 if (halvesFound >= 2) { StartCoroutine(TakeKey()); return; }
-                Goal("Busca las mitades de la llave (" + halvesFound + "/2)");
-                GameManager.Message("Tienes una mitad. Falta la otra…", 2.5f);
+                Goal("Mitades de la llave (" + halvesFound + "/2)" + (Thief != null ? " · lleva al eco al fuego" : ""));
+                //--the reminder says where the other half is
+                if (Thief != null) GameManager.Message("Tienes una mitad. La otra la tiene el eco:\nacércate a la antorcha que brilla.", 3.5f);
+                else GameManager.Message("Tienes una mitad. La otra está en un mueble: tócalos.", 3f);
             }
         }
 
@@ -408,6 +606,7 @@ namespace Repercusion
         //--everything solid inside the room turns invisible: it only shows up when she bumps into it
         private void HideProps()
         {
+            LinkDecorToFurniture();
             foreach (Collider2D c in Physics2D.OverlapBoxAll(area.center, area.size, 0f))
             {
                 if (c.isTrigger || c is UnityEngine.Tilemaps.TilemapCollider2D || c is CompositeCollider2D) continue;
@@ -418,6 +617,43 @@ namespace Repercusion
                 if (c.GetComponent<SpriteRenderer>() == null && c.transform.childCount > 0) { SplitGroup(c); continue; }
                 SortByFoot(c);
                 c.gameObject.AddComponent<HiddenProp>().Hide();
+            }
+        }
+
+        //--small things standing on a piece of furniture (trophies on a shelf) have no collider,
+        //--so they stayed visible while the furniture was hidden. They become children of that furniture:
+        //--hidden with it, shown with it
+        private void LinkDecorToFurniture()
+        {
+            List<SpriteRenderer> furniture = new List<SpriteRenderer>();
+            foreach (Collider2D c in Physics2D.OverlapBoxAll(area.center, area.size, 0f))
+            {
+                if (c.isTrigger || c is UnityEngine.Tilemaps.TilemapCollider2D || c is CompositeCollider2D) continue;
+                if (c.GetComponentInParent<EcoLight>() != null || c.GetComponentInParent<Door>() != null) continue;
+                if (c.GetComponentInChildren<Light2D>() != null) continue;
+                SpriteRenderer sr = c.GetComponent<SpriteRenderer>();
+                if (sr != null && sr.sprite != null) furniture.Add(sr);
+            }
+            foreach (SpriteRenderer deco in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            {
+                if (deco.sprite == null || !deco.enabled || furniture.Contains(deco)) continue;
+                Collider2D own = deco.GetComponent<Collider2D>();
+                if (own != null && own.enabled && !own.isTrigger) continue;            //--solid: it hides by itself
+                if (key != null && deco.transform.IsChildOf(key)) continue;
+                if (deco.GetComponentInParent<EcoLight>() != null || deco.GetComponentInParent<Light2D>() != null) continue;
+                if (deco.GetComponentInParent<EnemyEcho>() != null) continue;
+                Bounds d = deco.bounds;
+                if (!area.Contains(new Vector3(d.center.x, d.center.y, area.center.z))) continue;
+                foreach (SpriteRenderer f in furniture)
+                {
+                    if (deco.transform.IsChildOf(f.transform)) break;               //--already part of it
+                    Bounds b = f.bounds;
+                    //--its base sits on the furniture drawing (above the furniture's own base), not on the floor in front
+                    bool onTop = d.center.x > b.min.x && d.center.x < b.max.x && d.min.y > b.min.y + 0.15f && d.min.y < b.max.y;
+                    if (!onTop) continue;
+                    deco.transform.SetParent(f.transform, true);
+                    break;
+                }
             }
         }
 
@@ -620,6 +856,9 @@ namespace Repercusion
 
             //--a rock stays (not on top of her, she'd get stuck)
             if (crushedHer) yield break;
+            //--and never next to something solid (wall, furniture, torch, another rock): a rock there
+            //--could close a gap and leave her trapped. It only stays in open floor
+            if (BlocksAGap(p)) yield break;
             roomRocks.RemoveAll(r => r == null);
             if (roomRocks.Count >= maxRocks) { Destroy(roomRocks[0]); roomRocks.RemoveAt(0); }
             GameObject rock = new GameObject("FallenRock");
@@ -633,6 +872,37 @@ namespace Repercusion
             BoxCollider2D bc = rock.AddComponent<BoxCollider2D>();
             bc.size = new Vector2(0.5f, 0.3f); bc.offset = new Vector2(0f, -0.1f);
             roomRocks.Add(rock);
+        }
+
+        //--safety net: if she keeps walking but doesn't move for a moment and a fallen rock is right there, the rock crumbles
+        private Vector2 stuckFrom;
+        private float stuckSince = -1f;
+        private void FreeIfStuck(EcoLight j, Vector2 feet)
+        {
+            TopDownMovement tm = j.GetComponent<TopDownMovement>();
+            bool pushing = tm != null && tm.IsMoving;
+            if (!pushing || Vector2.Distance(feet, stuckFrom) > 0.25f) { stuckFrom = feet; stuckSince = Time.time; return; }
+            if (Time.time - stuckSince < 1.2f) return;
+            roomRocks.RemoveAll(r => r == null);
+            for (int i = roomRocks.Count - 1; i >= 0; i--)
+            {
+                if (Vector2.Distance(roomRocks[i].transform.position, feet) > 1.3f) continue;
+                Destroy(roomRocks[i]);
+                roomRocks.RemoveAt(i);
+            }
+            stuckSince = Time.time;
+        }
+
+        //--is there anything solid (not her, not triggers) less than 1.1 m from this point?
+        private static bool BlocksAGap(Vector2 p)
+        {
+            foreach (Collider2D c in Physics2D.OverlapCircleAll(p, 1.1f))
+            {
+                if (c == null || c.isTrigger) continue;
+                if (c.GetComponentInParent<EcoLight>() != null || c.GetComponentInParent<EnemyEcho>() != null) continue;
+                return true;
+            }
+            return false;
         }
 
         private void CloseEntrance()

@@ -66,7 +66,8 @@ namespace Repercusion
         }
 
         //--a thin soft ring drawn once in code
-        private static Sprite Ring()
+        //--a thin soft ring (shared: the memory hint of room 2 uses it too)
+        public static Sprite Ring()
         {
             if (ring != null) return ring;
             const int S = 128;

@@ -1,91 +1,108 @@
 using UnityEngine;
 using UnityEngine.Serialization;
-#if ENABLE_INPUT_SYSTEM //---keyboard classes new input system
+#if ENABLE_INPUT_SYSTEM //--keyboard classes of the new Input System
 using UnityEngine.InputSystem;
 #endif
-//---object -> player
-//--other components -> rigidbody, animator, boxcollider, sprite renderer, footstepes, footmaker, directionsprites, ecolight
-[RequireComponent(typeof(Rigidbody2D))] //---for wall collision
-//--monobehaviour means you can drag an object in unity
 
-//--movement of echo with keyboard, saves last direction so that DirectionSprites knows where to look.
+//--OBJECT: Player
+//--works with: Rigidbody2D, Animator, BoxCollider2D, SpriteRenderer, Footsteps, FootMarker, DirectionSprites, EcoLight
+//--WHAT IT DOES: moves Eco with the keyboard and remembers the last direction, so DirectionSprites knows where she looks
+
+//--RequireComponent: Unity adds a Rigidbody2D if it's missing (we need it to collide with walls)
+[RequireComponent(typeof(Rigidbody2D))]
+//--MonoBehaviour: a script you can attach to an object in Unity
 public class TopDownMovement : MonoBehaviour
 {
-
-//-----title in inspector - header
+    //--[Header] writes a title in the Inspector
     [Header("Movement")]
-    //---formelyserializedas is a tag it doesn't change the name of the variable but it allows to change the name in the inspector without losing the reference
+    //--FormerlySerializedAs: the field was called "velocidad"; this keeps the value saved in the scene after the rename
     [FormerlySerializedAs("velocidad")] public float speed = 4f;
 
+    //--below this length the input counts as "not moving" (a joystick is never exactly 0)
+    private const float MOVE_THRESHOLD = 0.01f;
+
+    //--Animator parameter names 
+    private static readonly int IsMovingParam = Animator.StringToHash("IsMoving");
+    private static readonly int MoveXParam = Animator.StringToHash("MoveX");
+    private static readonly int MoveYParam = Animator.StringToHash("MoveY");
+
+    //--variables
     private Rigidbody2D rigidBody;
     private Animator animator;
-    //--vector uses (x,y)                  
-    private Vector2 input;
-    private Vector2 direction = Vector2.down;
+    private Vector2 input;                       //--keys pressed this frame, as (x, y)
+    private Vector2 direction = Vector2.down;    //--last direction she walked (starts looking down)
 
+    //--"=>" means "return this": read-only properties other scripts use
     //--where she looks comes from the keys, not from physics pushes
-    //----calculates direction 
-    //--=> - means return this
     public Vector2 LastDirection => direction;
-    //--sqrMagnitude measures how long is the vecor uses 0.01 cause a joystick is never 0
-    public bool IsMoving => input.sqrMagnitude > 0.01f;
+    //--sqrMagnitude = length squared of the vector 
+    public bool IsMoving => input.sqrMagnitude > MOVE_THRESHOLD;
 
-    //--playtest bot -- automatically testing 
+    //--the playtest bot writes here to walk for her; null = read the real keyboard
     public static Vector2? BotInput;
 
-//--unity calls it just one time, before start, for references
+    //--the project enters Play without reloading scripts, so static values survive between plays.
+    //--if a bot run was stopped mid-walk, BotInput stayed set and Eco walked by herself: clear it on every Play
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetBotInput() { BotInput = null; }
+
+    //--Awake: Unity calls it once, before start
     private void Awake()
     {
-        //--variables
         rigidBody = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
-        rigidBody.gravityScale = 0f;                   
-        rigidBody.freezeRotation = true;
+        rigidBody.gravityScale = 0f;      //--top-down: no gravity
+        rigidBody.freezeRotation = true;  //--walls can't spin her
     }
 
-//---unity calls it each frame (60 times per second)
+    //--Update: every frame. Reads the keys and updates the animation
     private void Update()
     {
-        input = BotInput ?? ReadInput(); //---if bot is null, read the input
-        if (input.sqrMagnitude > 1f) input.Normalize();  //--diagonal movement normalization 
-        if (input.sqrMagnitude > 0.01f) direction = input; //---if the player is moving, remember direction
+        input = BotInput ?? ReadInput();              //--"??": if BotInput is null, use the keyboard
+        if (input.sqrMagnitude > 1f) input.Normalize(); //--diagonals aren't faster than straight lines
+        if (IsMoving) direction = input;               //--remember where she was going
         UpdateAnimator();
     }
 
-//--calculates the physics of the player
+    //--FixedUpdate: physics steps (fixed rate). Moves the body so walls stop her
     private void FixedUpdate()
     {
         Vector2 velocity = input * speed;
-        #if UNITY_6000_0_OR_NEWER //---newer unity versions use linearVelocity instead of velocity
+        #if UNITY_6000_0_OR_NEWER //--Unity 6 renamed velocity to linearVelocity
                 rigidBody.linearVelocity = velocity;
         #else
                 rigidBody.velocity = velocity;
         #endif
     }
 
-//--reads the input from the keyboard, returns a vector with the direction
+    //--WASD or arrows -> a vector like (1, 0) right, (0, 1) up, (1, 1) diagonal
     private Vector2 ReadInput()
     {
         #if ENABLE_INPUT_SYSTEM
-                var key = Keyboard.current;
-                if (key == null) return Vector2.zero;
-                float vectorX = ((key.dKey.isPressed || key.rightArrowKey.isPressed) ? 1f : 0f)
-                        - ((key.aKey.isPressed || key.leftArrowKey.isPressed) ? 1f : 0f);
-                float vectorY = ((key.wKey.isPressed || key.upArrowKey.isPressed) ? 1f : 0f)
-                        - ((key.sKey.isPressed || key.downArrowKey.isPressed) ? 1f : 0f);
-                return new Vector2(vectorX, vectorY);
-        #else
-                return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")); //--old input system
-        #endif
+                Keyboard key = Keyboard.current;
+                if (key == null) return Vector2.zero;   //--no keyboard connected
+                float x = Axis(key.dKey.isPressed || key.rightArrowKey.isPressed, key.aKey.isPressed || key.leftArrowKey.isPressed);
+                float y = Axis(key.wKey.isPressed || key.upArrowKey.isPressed, key.sKey.isPressed || key.downArrowKey.isPressed);
+                return new Vector2(x, y);
+                #else
+                        return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")); //--old Input Manager
+                #endif
     }
 
-//--updates the animator with the current movement and direction
+    //--one axis from two keys: positive key = +1, negative key = -1, both or none = 0
+    private static float Axis(bool positive, bool negative)
+    {
+        return (positive ? 1f : 0f) - (negative ? 1f : 0f);
+    }
+
+    //--sends the movement to the Animator: walking or standing, and which way
     private void UpdateAnimator()
     {
-        if (animator == null || animator.runtimeAnimatorController == null) return; //--if no animator, do nothing
-        bool itMoves = input.sqrMagnitude > 0.01f; //--if the player is moving
-        animator.SetBool("IsMoving", itMoves);
-        animator.SetFloat("MoveX", itMoves ? input.x : direction.x);
-        animator.SetFloat("MoveY", itMoves ? input.y : direction.y);
+        if (animator == null || animator.runtimeAnimatorController == null) return; //--no animations set up
+        bool moving = IsMoving;
+        animator.SetBool(IsMovingParam, moving);
+        //--while standing, keep the last direction so she doesn't snap to facing down
+        animator.SetFloat(MoveXParam, moving ? input.x : direction.x);
+        animator.SetFloat(MoveYParam, moving ? input.y : direction.y);
     }
 }

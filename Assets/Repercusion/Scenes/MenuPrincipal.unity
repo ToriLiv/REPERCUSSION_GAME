@@ -2920,8 +2920,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "<color=#F5F5F5>W  A  S  D</color><pos=300>Moverte (tambi\xE9n con las
-    flechas)\n<color=#F5F5F5>E</color><pos=300>Dejar un eco: una copia de ti se queda
-    donde est\xE1s\n<color=#F5F5F5>ESC</color><pos=300>Pausa"
+    flechas)\n<color=#F5F5F5>ESC</color><pos=300>Pausa"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2eedf4e09920c7449a0d7084c975c35d, type: 2}
   m_sharedMaterial: {fileID: 1583522792872027003, guid: 2eedf4e09920c7449a0d7084c975c35d, type: 2}

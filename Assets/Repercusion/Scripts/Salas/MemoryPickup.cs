@@ -32,6 +32,21 @@ namespace Repercusion
         private Bounds area;
         private Rect roomRect;   //--hops never leave this (room box, a bit inside the walls)
 
+        [Header("Hint: gold ring")]
+        [Tooltip("Until the first memory is picked up, the one closest to Eco shows a gold ring under it")]
+        public bool showHint = true;
+        private static readonly Color GOLD = new Color(1f, 0.82f, 0.35f, 0.9f);
+        private static bool firstTaken;       //--once she picks one, she understood: no more rings
+        private SpriteRenderer hintRing;
+
+        //--a new game (or a retry reloads the scene): the hint is back
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetHint()
+        {
+            firstTaken = false;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => firstTaken = false;
+        }
+
         private void OnEnable() { All.Add(this); }
         private void OnDisable() { All.Remove(this); }
 
@@ -47,6 +62,45 @@ namespace Repercusion
                 Bounds b = box.bounds;
                 roomRect = Rect.MinMaxRect(b.min.x + 0.5f, b.min.y + 0.5f, b.max.x - 0.5f, b.max.y - 0.5f);
             }
+            CreateHintRing();
+        }
+
+        //--gold ring on the floor under the paper (unlit: it glows in the dark), hidden until needed
+        private void CreateHintRing()
+        {
+            if (!showHint) return;
+            GameObject g = new GameObject("HintRing");
+            g.transform.SetParent(transform, false);
+            g.transform.localPosition = Vector3.zero;
+            hintRing = g.AddComponent<SpriteRenderer>();
+            hintRing.sprite = EchoRipple.Ring();
+            Shader sh = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            if (sh != null) hintRing.sharedMaterial = new Material(sh);
+            if (sr != null) { hintRing.sortingLayerID = sr.sortingLayerID; hintRing.sortingOrder = sr.sortingOrder - 1; }
+            hintRing.color = GOLD;
+            hintRing.enabled = false;
+        }
+
+        //--only the memory closest to Eco shows its ring, while she is in the room and hasn't picked any yet
+        private void UpdateHint(Vector2 feet)
+        {
+            if (hintRing == null) return;
+            bool show = !firstTaken && !hiding && (!hasArea || roomRect.Contains(feet)) && IsClosest(feet);
+            hintRing.enabled = show;
+            if (!show) return;
+            //--the ring breathes slowly; its size doesn't follow the paper's own pulse
+            float k = 1f + 0.12f * Mathf.Sin(Time.time * 2.5f);
+            float size = 1.6f / Mathf.Max(0.01f, transform.localScale.x);
+            hintRing.transform.localScale = new Vector3(size * k, size * k, 1f);
+            hintRing.color = new Color(GOLD.r, GOLD.g, GOLD.b, GOLD.a * (0.7f + 0.3f * Mathf.Sin(Time.time * 2.5f)));
+        }
+
+        private bool IsClosest(Vector2 feet)
+        {
+            float mine = Vector2.Distance(feet, transform.position);
+            foreach (MemoryPickup other in All)
+                if (other != this && !other.taken && other.isActiveAndEnabled && other.room == room && Vector2.Distance(feet, other.transform.position) < mine) return false;
+            return true;
         }
 
         private void Update()
@@ -62,9 +116,11 @@ namespace Repercusion
             FootMarker p = j.GetComponent<FootMarker>();
             Vector2 feet = p != null ? p.FeetPoint : (Vector2)j.transform.position;
             float dist = Vector2.Distance(feet, transform.position);
+            UpdateHint(feet);
             if (dist < radio)
             {
                 taken = true;
+                firstTaken = true;
                 GameSounds.Play(GameSounds.Kind.Memory);
                 if (room != null) room.MemoryTaken(this);
                 gameObject.SetActive(false);

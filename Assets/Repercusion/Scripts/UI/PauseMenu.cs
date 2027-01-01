@@ -31,6 +31,7 @@ namespace Repercusion
             if (OptionsPanel.Open) return;
             //--no pause menu over the game over or the ending screen
             if (GameOverScreen.Visible || EndScreen.Visible) return;
+            if (InstructionCard.IsOpen || InstructionCard.ClosedFrame == Time.frameCount) return;   //--the key that closed the card doesn't also pause
             //--if reading a tablet, Esc closes it
             if (ReadingPanel.IsOpen || Time.frameCount == ReadingPanel.LastClose) return;
             if (InputReader.KeyDown(KeyCode.Escape) || InputReader.KeyDown(KeyCode.P))

@@ -36,6 +36,7 @@ namespace Repercusion
         private IEnumerator Run()
         {
             DebugTools.GodMode = false;
+            InstructionCard.Disabled = true;   //--no instruction cards while the bot plays (nobody closes them)
             yield return new WaitForSeconds(1f);
             Line("== Playtest " + System.DateTime.Now);
             Check("No game over left from last time", !GameOverScreen.Visible && !EndScreen.Visible, "");
@@ -200,9 +201,20 @@ namespace Repercusion
             MemoryPickup target = null;
             foreach (MemoryPickup m in Object.FindObjectsByType<MemoryPickup>(FindObjectsInactive.Exclude)) { target = m; break; }
             if (target == null) { Check("Take memory", false, "no memory left"); yield break; }
-            GameManager.Teleport(j.gameObject, (Vector2)target.transform.position - (Feet(j) - (Vector2)j.transform.position));
             bool chased = false;
-            for (float t = 0f; t < 1.5f && !chased; t += Time.deltaTime)
+            //--if a watcher sees her the memory hides somewhere else (a rule of the room): follow it, up to 3 tries
+            for (int attempt = 0; attempt < 3 && target.gameObject.activeInHierarchy; attempt++)
+            {
+                yield return new WaitForSeconds(attempt == 0 ? 0f : 0.9f);   //--let it finish moving
+                GameManager.Teleport(j.gameObject, (Vector2)target.transform.position - (Feet(j) - (Vector2)j.transform.position));
+                for (float t = 0f; t < 1.5f && target.gameObject.activeInHierarchy; t += Time.deltaTime)
+                {
+                    foreach (WatcherEcho w in Object.FindObjectsByType<WatcherEcho>(FindObjectsInactive.Exclude)) if (w.IsChasing) chased = true;
+                    yield return null;
+                }
+            }
+            //--a moment more so the watcher reacts to the taken memory
+            for (float t = 0f; t < 1f && !chased; t += Time.deltaTime)
             {
                 foreach (WatcherEcho w in Object.FindObjectsByType<WatcherEcho>(FindObjectsInactive.Exclude)) if (w.IsChasing) chased = true;
                 yield return null;
@@ -254,15 +266,32 @@ namespace Repercusion
             //--the key breaks: walk into each piece of furniture that hides a half
             yield return new WaitForSeconds(1.5f);
             Collider2D[] spots = room.HalfSpots;
-            Check("Room 3: key breaks into 2 halves", spots.Length == 2, spots.Length + " halves");
-            foreach (Collider2D spot in spots)
+            Check("Room 3: key breaks (1 half hidden, 1 stolen by an echo)", spots.Length == 1 && room.Thief != null, spots.Length + " hidden, thief " + (room.Thief != null));
+            yield return VisitHalves(j, spots);
+            //--the thief: she stands by the torch closest to it; it follows her into the fire and burns
+            if (room.Thief != null)
             {
-                if (spot == null) continue;
-                Vector2 below = new Vector2(spot.bounds.center.x, spot.bounds.min.y - 0.5f);
-                GameManager.Teleport(j.gameObject, below - (Feet(j) - (Vector2)j.transform.position));
-                yield return Walk(Vector2.up, 0.5f);
-                yield return new WaitForSeconds(0.5f);
+                Transform torch = null;
+                float best = float.MaxValue;
+                foreach (UnityEngine.Rendering.Universal.Light2D l in room.roomLights)
+                {
+                    if (l == null || l.transform.parent == null || l.transform.IsChildOf(room.key)) continue;
+                    float d = Vector2.Distance(l.transform.parent.position, room.Thief.transform.position);
+                    if (d < best) { best = d; torch = l.transform.parent; }
+                }
+                yield return new WaitForSeconds(2f);   //--its grace after appearing
+                if (torch != null)
+                {
+                    //--just in front of the torch (below it), inside the fire circle
+                    Vector2 spot = (Vector2)torch.position + Vector2.down * 1f;
+                    GameManager.Teleport(j.gameObject, spot - (Feet(j) - (Vector2)j.transform.position));
+                }
+                for (float t = 0f; t < 10f && room.Thief != null; t += Time.deltaTime) yield return null;
             }
+            //--she stands right there, so she may pick the fallen half up at once: only the burn is checked here
+            Check("Room 3: the thief follows her to the fire and burns", room.Thief == null, room.HalfSpots.Length + " half on the floor");
+            yield return new WaitForSeconds(1f);   //--the half lands
+            yield return VisitHalves(j, room.HalfSpots);
             Check("Room 3: both halves found", room.HalfSpots.Length == 0, room.HalfSpots.Length + " left");
             float keyToExit = Vector2.Distance(room.key.position, room.exit.position);
             float start = Time.time, firstEcho = -1f;
@@ -284,6 +313,19 @@ namespace Repercusion
             Line("   key to exit: " + keyToExit.ToString("0.0") + " m, escape took " + escape.ToString("0.0") + " s, first echo at " + (firstEcho < 0 ? "never" : firstEcho.ToString("0.0") + " s") + ", hits taken " + rubble + ", sanity " + j.NormalizedLight.ToString("0.00"));
             Check("Room 3: echoes show up before she escapes", firstEcho >= 0f, "");
             EnemyEcho.ClearAll();
+        }
+
+        //--walks into each spot that holds a half (from below, like a player touching it)
+        private IEnumerator VisitHalves(EcoLight j, Collider2D[] spots)
+        {
+            foreach (Collider2D spot in spots)
+            {
+                if (spot == null) continue;
+                Vector2 below = new Vector2(spot.bounds.center.x, spot.bounds.min.y - 0.5f);
+                GameManager.Teleport(j.gameObject, below - (Feet(j) - (Vector2)j.transform.position));
+                yield return Walk(Vector2.up, 0.5f);
+                yield return new WaitForSeconds(0.5f);
+            }
         }
 
         //--5) room 4: the shadow reaches her standing still, she blinks

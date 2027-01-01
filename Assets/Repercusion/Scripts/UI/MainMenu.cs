@@ -83,6 +83,8 @@ namespace Repercusion
             }
         }
 
+        private float goalBaseSize = -1f;   //--font size of the "Cómo jugar" text as it is in the scene
+
         private void UpdateInstructions()
         {
             if (howToPlayPanel == null) return;
@@ -90,20 +92,32 @@ namespace Repercusion
             {
                 if (t.name == "Controles" || t.name == "Controls")
                     t.text = "<color=#F5F5F5>W  A  S  D</color><pos=300>Moverte (también con las flechas)\n" +
-                             "<color=#F5F5F5>E</color><pos=300>Mirar lo que tienes enfrente\n" +
                              "<color=#F5F5F5>ESC</color><pos=300>Pausa";
                 else if (t.name == "Objetivo" || t.name == "Goal")
                 {
-                    t.text = "Estás atrapada en tus propios recuerdos. Cada sala tiene una salida: descubre cómo abrirla.\n\n" +
+                    t.text = "Estás atrapada dentro de tu propia mente. Cada sala tiene una salida: al entrar, te dirá cómo abrirla.\n\n" +
                              "Tu <color=#F5F5F5>cordura</color> se gasta con el tiempo y cada vez que un eco te alcanza. Si llega a cero, pierdes.\n\n" +
-                             "Los ecos le temen al fuego: escóndete junto a una <color=#F5F5F5>llama encendida</color> y se desvanecerán.\n\n" +
-                             "Y si algo te persigue… <color=#F5F5F5>no mires atrás</color>.\n\n<size=70%>Música: Kevin MacLeod (incompetech.com) · CC BY 4.0</size>";
+                             "Los ecos le temen al fuego: escóndete junto a una <color=#F5F5F5>llama encendida</color> y se desvanecerán. El fuego te protege… pero no te cura.\n\n" +
+                             "Y si algo te persigue… <color=#F5F5F5>no mires atrás</color>.";   //--the music credit is on the end screen
                     //--more text than before: taller box, tighter lines
                     t.lineSpacing = 0f;
-                    t.rectTransform.sizeDelta = new Vector2(t.rectTransform.sizeDelta.x, 230f);
                     t.enableAutoSizing = true;
-                    t.fontSizeMin = 16f;
-                    t.fontSizeMax = t.fontSize;
+                    //--wider box (same height, so it never reaches "Volver"): fewer lines, so the letters can be bigger.
+                    //--it grows to the RIGHT only, the left edge stays lined up with the controls. Done once
+                    if (goalBaseSize < 0f)
+                    {
+                        goalBaseSize = t.fontSize;
+                        RectTransform r = t.rectTransform;
+                        const float WIDER = 420f;
+                        //--taller too, but only UPWARD (into the empty space under the controls): the bottom edge
+                        //--stays where it was, so the text never reaches "Volver"
+                        const float TALLER = 80f;
+                        r.sizeDelta = new Vector2(r.sizeDelta.x + WIDER, 230f + TALLER);
+                        r.anchoredPosition += new Vector2(WIDER * r.pivot.x, TALLER * r.pivot.y);   //--keeps the left and bottom edges in place
+                    }
+                    //--a real size, not a percentage (the scene size was very small): it shrinks only if the text doesn't fit
+                    t.fontSizeMin = 20f;
+                    t.fontSizeMax = Mathf.Max(goalBaseSize, 30f);
                 }
             }
         }

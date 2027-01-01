@@ -124,6 +124,12 @@ namespace Repercusion
                 feet = p != null ? p.FeetPoint : (Vector2)j.transform.position;
             }
 
+            //--the fire is a breather, like in the other rooms: a watcher that walks into a flame burns
+            //--(it fades and comes back to its post), and while she stands by a flame nobody can spot her
+            if (Time.time > burnCooldown && EnemyEcho.InFire(yo)) { Burn(); return; }
+            herInFire = j != null && EnemyEcho.InFire(feet);
+            if (herInFire && state == State.Chase) { state = State.Return; alertUntil = 0f; }
+
             switch (state)
             {
                 case State.Patrol:
@@ -177,10 +183,22 @@ namespace Repercusion
             UpdateCone();
         }
 
+        private bool herInFire;
+        private float burnCooldown;   //--after coming back it can't burn again at once (its post may be near a flame)
+
+        //--burned by a flame: red ring, then it fades and reappears at its post (FadeHome)
+        private void Burn()
+        {
+            EchoRipple.Spawn(transform.position, sr, EchoRipple.RED);
+            burnCooldown = Time.time + 4f;
+            StartCoroutine(FadeHome());
+        }
+
         //--inside the cone
         private void Watch(EcoLight j, Vector2 feet)
         {
             if (j == null) return;
+            if (herInFire) { doubt = Mathf.MoveTowards(doubt, 0f, Time.deltaTime * 0.8f); return; }   //--the fire hides her
             bool near = Vector2.Distance(transform.position, feet) < 1.2f && Time.time >= ignoreUntil;
             if (InCone(feet, 1f) || near)
             {

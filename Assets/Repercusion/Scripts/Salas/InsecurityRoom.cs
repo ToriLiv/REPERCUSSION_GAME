@@ -127,9 +127,8 @@ namespace Repercusion
         private System.Collections.IEnumerator Instructions()
         {
             yield return new WaitForSeconds(RoomTitle.Duration);
-            GameManager.Message("La inseguridad: sientes que todos te miran.", 3.5f);
-            yield return new WaitForSeconds(3.8f);
-            GameManager.Message("Atrapa 3 recuerdos sin que te vean.\nHuyen de ti… pero se cansan.", 4.5f);
+            //--its rules are on the card shown when she enters (RoomSanity)
+            yield break;
         }
 
         private void Update()
@@ -165,7 +164,7 @@ namespace Repercusion
             if (!lightHint && SpotlightPool.Lights(j.transform.position))
             {
                 lightHint = true;
-                if (Time.timeSinceLevelLoad > 1f && !showingIntro) GameManager.Message("Bajo los reflectores el público se ríe… y avisa a los ecos.", 3f);
+                //--the entry card explains the spotlights: no repeated message
             }
         }
 

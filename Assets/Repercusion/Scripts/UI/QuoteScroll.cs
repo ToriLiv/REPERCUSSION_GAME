@@ -37,6 +37,8 @@ namespace Repercusion
 
         private IEnumerator Cycle(float duration)
         {
+            //--never on top of an instruction card: it waits until the card is closed
+            while (InstructionCard.IsOpen) { group.alpha = 0f; yield return null; }
             for (float t = group.alpha; t < 1f; t += Time.unscaledDeltaTime / 0.35f) { group.alpha = t; yield return null; }
             group.alpha = 1f;
             yield return new WaitForSecondsRealtime(duration);
@@ -99,7 +101,8 @@ namespace Repercusion
         }
 
         //--dark band fading to the sides, with two
-        private static Sprite Scroll()
+        //--shared: the in-game messages (HUD) use the same band
+        public static Sprite Scroll()
         {
             if (scrollSprite != null) return scrollSprite;
             int w = 768, h = 96;
