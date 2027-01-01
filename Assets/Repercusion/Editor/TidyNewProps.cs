@@ -19,7 +19,10 @@ namespace Repercusion.Tools
             { "Props_Sala1 1_16", ("WingedTrophy", true) },
             { "Props_Sala1 1_18", ("Map", false) },
             { "Props_Sala1 1_23", ("MedalCase", true) },
+            { "Props_Sala1v2_0", ("PotionShelf", true) },
+            { "Props_Sala1v2_2", ("Spotlight", true) },
             { "Props_Sala1v2_3", ("Chair", true) },
+            { "Props_Sala1v2_6", ("TheaterChairs", true) },
             { "Props_Sala1v2_15", ("FileCabinet", true) },
             { "Props_Sala1v2_18", ("Crate", true) },
         };
@@ -34,6 +37,8 @@ namespace Repercusion.Tools
         [MenuItem("Repercusión/21. Ordenar props nuevos (nombres, sprites limpios, choques)", priority = 40)]
         public static void Tidy()
         {
+            //--from the command line no scene is open: open the demo
+            if (GameObject.Find("Room3_Failure") == null) EditorSceneManager.OpenScene("Assets/Repercusion/Scenes/Demo.unity");
             //--names already used, so the new ones get the next free number
             HashSet<string> used = new HashSet<string>();
             foreach (Transform t in Object.FindObjectsByType<Transform>()) used.Add(t.name);
@@ -73,7 +78,9 @@ namespace Repercusion.Tools
                 string name = sr.gameObject.name;
                 int cut = name.LastIndexOf('_');
                 if (cut <= 0 || !solidNames.Contains(name.Substring(0, cut))) continue;
-                if (sr.GetComponent<HeightSorting>() != null && sr.GetComponent<BoxCollider2D>() == null) continue;   //--older decor without collider stays as it was
+                if (sr.GetComponent<HeightSorting>() != null && sr.GetComponent<BoxCollider2D>() == null) continue;
+                BoxCollider2D off = sr.GetComponent<BoxCollider2D>();
+                if (off != null && !off.enabled) continue;   //--collider turned off on purpose (a trophy on a shelf): leave it   //--older decor without collider stays as it was
                 SolidLikeFurniture(sr);
                 count++;
             }

@@ -10,7 +10,7 @@ namespace Repercusion.Tools
     //--and makes the collider match exactly what is drawn
     public static class TidyBarricades
     {
-        private const float GAP = 0.05f;   //--small space between pieces
+        private const float GAP = 0.4f;   //--space between pieces, so each drawing is seen whole (top-down: the upper part of a drawing needs room)
 
         [MenuItem("Repercusión/20. Ordenar barricadas de la sala 4", priority = 39)]
         public static void Tidy()
@@ -40,6 +40,8 @@ namespace Repercusion.Tools
                 float start = fromBottom ? floorMin : floorMax;
                 foreach (Transform piece in pieces)
                 {
+                    //--the small filler pieces looked like objects floating on top of the furniture: keep them off
+                    if (piece.name.StartsWith("Extra_")) { Undo.RecordObject(piece.gameObject, "Ordenar"); piece.gameObject.SetActive(false); continue; }
                     Bounds pb = DrawnBounds(piece);
                     float h = pb.size.y;
                     //--a piece that no longer fits is turned off (not deleted, she can turn it back on)
@@ -55,9 +57,7 @@ namespace Repercusion.Tools
                 }
                 //--fill the space left with single small pieces (chairs, crates...) taken from the room's furniture
                 //--only the first time: if it already has extra pieces, don't add more
-                bool hasExtras = false;
-                foreach (Transform piece in barricade) if (piece.name.StartsWith("Extra_")) hasExtras = true;
-                List<SpriteRenderer> smalls = hasExtras ? new List<SpriteRenderer>() : SmallPieces(room.transform);
+                List<SpriteRenderer> smalls = new List<SpriteRenderer>();   //--no more filler pieces (they looked stacked on top)
                 int tries = 0;
                 while (smalls.Count > 0 && tries++ < 12)
                 {
@@ -90,7 +90,8 @@ namespace Repercusion.Tools
                 foreach (Transform piece in barricade)
                 {
                     foreach (BoxCollider2D old in piece.GetComponentsInChildren<BoxCollider2D>(true)) Undo.DestroyObjectImmediate(old);
-                    if (piece.gameObject.activeSelf) shown.Add(piece);
+                    //--a piece with nothing drawn (its drawings were moved out) gets no collider: it would be an invisible wall
+                    if (piece.gameObject.activeSelf && piece.GetComponentInChildren<SpriteRenderer>() != null) shown.Add(piece);
                 }
                 shown.Sort((a, b) => DrawnBounds(a).min.y.CompareTo(DrawnBounds(b).min.y));
                 for (int i = 0; i < shown.Count; i++)
@@ -121,7 +122,7 @@ namespace Repercusion.Tools
         //--leaving a small space around it, so every object is seen whole
         private static void SeparateLooseProps(Transform room, Transform barricades, Bounds area)
         {
-            const float SPACE = 0.2f;   //--free space kept around every object
+            const float SPACE = 0.4f;   //--free space kept around every object
             List<Bounds> taken = new List<Bounds>();
             foreach (SpriteRenderer sr in barricades.GetComponentsInChildren<SpriteRenderer>())
                 if (sr.sprite != null) taken.Add(SpriteBox(sr));

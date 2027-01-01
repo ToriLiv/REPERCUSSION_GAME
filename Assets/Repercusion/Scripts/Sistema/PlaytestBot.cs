@@ -320,9 +320,9 @@ namespace Repercusion
             EnemyEcho.ClearAll();
             DebugTools.GodMode = true;   //--this test only checks the way, not the damage
             j.Fill();
-            //--top lane, between barricades 6 and 7, then along the top past the old end wall
-            Vector2 start = new Vector2(room.goal.position.x - 13f, room.goal.position.y - 0.7f);
-            Vector2 target = new Vector2(room.goal.position.x - 6f, room.goal.position.y - 0.7f);
+            //--middle lane (below the props that stand near the top wall), past barricade 7 and the old end wall
+            Vector2 start = new Vector2(room.goal.position.x - 13f, room.goal.position.y - 2.5f);
+            Vector2 target = new Vector2(room.goal.position.x - 6f, room.goal.position.y - 2.5f);
             GameManager.Teleport(j.gameObject, start - (Feet(j) - (Vector2)j.transform.position));
             yield return new WaitForSeconds(0.3f);
             for (float t = 0f; t < 5f; t += Time.deltaTime)
