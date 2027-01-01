@@ -38,6 +38,9 @@ namespace Repercusion
         //--frame when the last card closed (the pause menu ignores that key press)
         public static int ClosedFrame { get; private set; } = -1;
 
+        //--"Jugar" from the main menu: a new game, so every card can show again
+        public static void NewGame() { seen.Clear(); }
+
         //--id: a name for this card, so it only shows once. lines: one instruction each
         //--returns false if it wasn't shown (already seen this run, or turned off)
         public static bool Show(string id, string cardTitle, params string[] lines)

@@ -31,6 +31,7 @@ namespace Repercusion
 
         public void Play()
         {
+            InstructionCard.NewGame();   //--a new game from the menu shows the instruction cards again (retries don't)
             if (!string.IsNullOrEmpty(gameScene))
                 SceneManager.LoadScene(gameScene);
             else if (SceneManager.sceneCountInBuildSettings > 1)
