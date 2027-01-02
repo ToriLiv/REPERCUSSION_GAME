@@ -338,7 +338,7 @@ namespace Repercusion
             GameManager.Teleport(j.gameObject, room.entryPoint.position);
             j.Fill();
             yield return Walk(Vector2.right, 1f);
-            Check("Room 4 shows its banner", QuoteScroll.Visible, "");
+            Check("Room 4 entered", RoomSanity.Active != null && RoomSanity.Active.GetComponent<ChaseRoom>() != null, "");   //--the old chapter banner is gone: the card (off during tests) carries it
             float before = j.NormalizedLight;
             bool blinked = false;
             for (float t = 0f; t < 12f && !blinked; t += Time.deltaTime)

@@ -4,9 +4,27 @@ using UnityEngine.Serialization;
 using UnityEngine.InputSystem;
 #endif
 
-//--OBJECT: Player
-//--works with: Rigidbody2D, Animator, BoxCollider2D, SpriteRenderer, Footsteps, FootMarker, DirectionSprites, EcoLight
-//--WHAT IT DOES: moves Eco with the keyboard and remembers the last direction, so DirectionSprites knows where she looks
+//--╔══════════════════════════════════════════════════════════════════════════╗
+//--║  TopDownMovement                                                         ║
+//--╠══════════════════════════════════════════════════════════════════════════╣
+//--║  OBJECT: Player                                                          ║
+//--╟──────────────────────────────────────────────────────────────────────────╢
+//--║  COMPONENTS:                                                             ║
+//--║    Rigidbody2D · Animator · BoxCollider2D · SpriteRenderer               ║
+//--╟──────────────────────────────────────────────────────────────────────────╢
+//--║  WORKS WITH:                                                             ║
+//--║    DirectionSprites ...... reads LastDirection to face the right way     ║
+//--║    Footsteps ............. sounds while she moves                        ║
+//--║    FootMarker ............ feet point (plates, fire)                     ║
+//--║    EcoLight .............. her sanity, on the same object                ║
+//--║    PlaytestBot ........... walks for her through BotInput                ║
+//--╟──────────────────────────────────────────────────────────────────────────╢
+//--║  WHAT IT DOES: moves Eco with the keyboard                               ║
+//--║    · WASD or arrows, diagonals not faster                                ║
+//--║    · moves with physics so walls stop her                                ║
+//--║    · remembers the last direction, so DirectionSprites knows where       ║
+//--║      she looks even when she stops                                       ║
+//--╚══════════════════════════════════════════════════════════════════════════╝
 
 //--RequireComponent: Unity adds a Rigidbody2D if it's missing (we need it to collide with walls)
 [RequireComponent(typeof(Rigidbody2D))]
@@ -19,12 +37,13 @@ public class TopDownMovement : MonoBehaviour
     [FormerlySerializedAs("velocidad")] public float speed = 4f;
 
     //--below this length the input counts as "not moving" (a joystick is never exactly 0)
-    private const float MOVE_THRESHOLD = 0.01f;
+    private const float Move = 0.01f;
 
-    //--Animator parameter names 
-    private static readonly int IsMovingParam = Animator.StringToHash("IsMoving");
-    private static readonly int MoveXParam = Animator.StringToHash("MoveX");
-    private static readonly int MoveYParam = Animator.StringToHash("MoveY");
+    //--Animator parameter names - string to hash is faster than using strings directly
+    //--static means "shared by all instances of this class": only one copy of these variables exists, not one per Eco
+    private static readonly int Moving = Animator.StringToHash("IsMoving");
+    private static readonly int MoveX = Animator.StringToHash("MoveX");
+    private static readonly int MoveY = Animator.StringToHash("MoveY");
 
     //--variables
     private Rigidbody2D rigidBody;
@@ -36,7 +55,7 @@ public class TopDownMovement : MonoBehaviour
     //--where she looks comes from the keys, not from physics pushes
     public Vector2 LastDirection => direction;
     //--sqrMagnitude = length squared of the vector 
-    public bool IsMoving => input.sqrMagnitude > MOVE_THRESHOLD;
+    public bool IsMoving => input.sqrMagnitude > Move;
 
     //--the playtest bot writes here to walk for her; null = read the real keyboard
     public static Vector2? BotInput;
@@ -44,9 +63,11 @@ public class TopDownMovement : MonoBehaviour
     //--the project enters Play without reloading scripts, so static values survive between plays.
     //--if a bot run was stopped mid-walk, BotInput stayed set and Eco walked by herself: clear it on every Play
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    
+    //---erases bot input when the game starts, so Eco doesn't walk by herself if a bot run was stopped mid-walk
     private static void ResetBotInput() { BotInput = null; }
 
-    //--Awake: Unity calls it once, before start
+    //--Awake: Unity calls it once, before start, saves rigidbody and animator, sets gravity to 0 so she doesn't fall, freezes rotation so walls don't spin her
     private void Awake()
     {
         rigidBody = GetComponent<Rigidbody2D>();
@@ -64,7 +85,7 @@ public class TopDownMovement : MonoBehaviour
         UpdateAnimator();
     }
 
-    //--FixedUpdate: physics steps (fixed rate). Moves the body so walls stop her
+    //--FixedUpdate: physics steps (fixed rate) direction x speed . Moves the body so walls stop her
     private void FixedUpdate()
     {
         Vector2 velocity = input * speed;
@@ -75,7 +96,7 @@ public class TopDownMovement : MonoBehaviour
         #endif
     }
 
-    //--WASD or arrows -> a vector like (1, 0) right, (0, 1) up, (1, 1) diagonal
+    //--WASD or arrows -> a vector like (1, 0) right, (0, 1) up, (1, 1) diagonal, or (0, 0) standing still
     private Vector2 ReadInput()
     {
         #if ENABLE_INPUT_SYSTEM
@@ -86,7 +107,7 @@ public class TopDownMovement : MonoBehaviour
                 return new Vector2(x, y);
                 #else
                         return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")); //--old Input Manager
-                #endif
+        #endif
     }
 
     //--one axis from two keys: positive key = +1, negative key = -1, both or none = 0
@@ -100,9 +121,9 @@ public class TopDownMovement : MonoBehaviour
     {
         if (animator == null || animator.runtimeAnimatorController == null) return; //--no animations set up
         bool moving = IsMoving;
-        animator.SetBool(IsMovingParam, moving);
+        animator.SetBool(Moving, moving);
         //--while standing, keep the last direction so she doesn't snap to facing down
-        animator.SetFloat(MoveXParam, moving ? input.x : direction.x);
-        animator.SetFloat(MoveYParam, moving ? input.y : direction.y);
+        animator.SetFloat(MoveX, moving ? input.x : direction.x);
+        animator.SetFloat(MoveY, moving ? input.y : direction.y);
     }
 }
